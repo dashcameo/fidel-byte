@@ -1,0 +1,1 @@
+[{      "relation": ["delegate_permission/common.handle_all_urls"],      "target": {        "namespace": "android_app",        "package_name": "io.github.dashcameo.twa",        "sha256_cert_fingerprints": ["1B:7D:8F:76:B8:25:76:9F:AB:99:C3:17:C8:B5:66:5A:60:6C:F5:7C:B4:A3:CD:CB:D8:00:CB:B5:E7:5E:19:FF"]      }    }]
