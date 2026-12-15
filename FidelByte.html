@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a1a1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FidelByte" />
+  <meta name="description" content="FidelByte — Ethiopic & English Gboard-style Keyboard with 8-order Fidel, 22 themes, and bilingual word predictions." />
+  <title>FidelByte — Ethiopic & English Gboard</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Kefa&family=Menbere:wght@400;600;700&family=Noto+Looped+Ethiopic:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Noto+Serif+Ethiopic:wght@400;600;700&family=Roboto:wght@400;500;700&family=Tiro+Ethiopic&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --kb-bg: #121212;
+      --kb-surface: #181818;
+      --key-bg: #2b2b2b;
+      --key-special: #212121;
+      --key-text: #f1f1f1;
+      --key-subtext: #a8abb2;
+      --key-border: rgba(255, 255, 255, 0.08);
+      --accent: #8ab4f8;
+      --accent-soft: rgba(138, 180, 248, 0.16);
+      --accent-text: #0b192c;
+      --key-height: 45px;
+      --font-ethiopic: 'Noto Sans Ethiopic', 'Abyssinica SIL', sans-serif;
+      --font-latin: 'Inter', 'Roboto', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #0b0b0c;
+      color: #f3f4f6;
+      font-family: var(--font-latin);
+      overflow-x: hidden;
+    }
+
+    textarea, input {
+      user-select: text;
+    }
+
+    .font-ethiopic {
+      font-family: var(--font-ethiopic);
+    }
+
+    .font-latin {
+      font-family: var(--font-latin);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Keycaps */
+    .kb-key {
+      height: var(--key-height);
+      background: var(--key-bg);
+      color: var(--key-text);
+      border: 1px solid var(--key-border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .kb-key.special-key {
+      background: var(--key-special);
+    }
+
+    .kb-key:active,
+    .kb-key.is-pressed {
+      transform: scale(0.95);
+      filter: brightness(1.18);
+    }
+
+    .kb-key.active-shift {
+      color: var(--accent);
+    }
+
+    .hide-key-borders .kb-key {
+      border-color: transparent;
+    }
+
+    /* Futuristic Toggle Switch for Settings */
+    .neo-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--key-border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .neo-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .neo-toggle-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #d1d5db;
+      transform: translateX(2px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .neo-toggle input:checked + .neo-toggle-thumb {
+      transform: translateX(20px);
+      background: var(--accent-text);
+    }
+    .neo-toggle:has(input:checked) {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-soft);
+    }
+
+    .key-sub-badge {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 9px;
+      line-height: 1;
+      color: var(--key-subtext);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* Hardware-style ሀለመ / ሳድስ Switch */
+    .fidel-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 2px;
+      border-radius: 9999px;
+      background: var(--key-special);
+      border: 1px solid var(--key-border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .fidel-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      height: calc(100% - 4px);
+      width: calc(50% - 2px);
+      border-radius: 9999px;
+      background: var(--accent);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fidel-switch.is-sadis .fidel-switch-thumb {
+      transform: translateX(100%);
+    }
+
+    .fidel-switch-label {
+      position: relative;
+      z-index: 1;
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      transition: color 0.15s ease;
+    }
+
+    /* Key tap popup */
+    #key-popup {
+      position: fixed;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--key-bg);
+      color: var(--key-text);
+      border: 1px solid var(--accent);
+      font-family: var(--font-ethiopic);
+      font-size: 22px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Long-press ribbon */
+    #longpress-grid {
+      position: fixed;
+      z-index: 70;
+      max-width: calc(100vw - 16px);
+      padding: 7px 8px;
+      border-radius: 14px;
+      background: var(--kb-surface);
+      border: 1px solid var(--accent);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 90;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .emoji-item-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    /* One-Handed Keyboard Alignment Modes */
+    #kb-shell.one-handed-left {
+      max-width: 86%;
+      margin-left: 0;
+      margin-right: auto;
+    }
+    #kb-shell.one-handed-right {
+      max-width: 86%;
+      margin-left: auto;
+      margin-right: 0;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Top Workspace -->
+  <div class="flex-1 flex flex-col max-w-2xl w-full mx-auto px-3 pt-3 pb-2 gap-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2">
+          <span id="brand-icon-slot" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-md"></span>
+          <span class="text-sm font-extrabold tracking-tight text-white">FidelByte</span>
+        </div>
+        <span id="active-font-badge" class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-gray-300 font-medium">Noto Sans Ethiopic</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-install-pwa" type="button" title="Install FidelByte as an App" class="hidden text-[11px] px-2.5 py-1 rounded-full bg-yellow-400 text-black font-extrabold hover:bg-yellow-300 transition shadow-sm">📲 Install App</button>
+        <button id="btn-cycle-enter-mode" type="button" title="Toggle Enter / Go key mode" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 font-semibold hover:bg-blue-500/25 transition">Key: ↵ Enter</button>
+        <span id="char-counter" class="text-xs text-gray-400 font-mono">0 chars</span>
+        <button id="btn-copy-all" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-gray-200 font-medium transition">Copy</button>
+        <button id="btn-clear-all" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-gray-300 font-medium transition">Clear</button>
+      </div>
+    </div>
+
+    <!-- Typing Preview Area -->
+    <textarea id="editor" rows="3" placeholder="እዚህ ይጻፉ ወይም ከታች ያለውን ኪቦርድ ይጠቀሙ... (Type here or use FidelByte below)" class="w-full flex-1 min-h-[110px] rounded-2xl p-3.5 text-lg font-ethiopic bg-white/[0.04] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-blue-400/50 resize-none leading-relaxed"></textarea>
+  </div>
+
+  <!-- Keyboard Shell -->
+  <div id="kb-shell" class="w-full max-w-2xl mx-auto rounded-t-2xl overflow-hidden border-t shadow-2xl" style="background: var(--kb-bg); border-color: var(--key-border);">
+    <!-- Top Utility & Prediction Bar -->
+    <div id="kb-typing-bar" class="px-2 pt-1.5 pb-1 flex flex-col gap-1 border-b" style="background: var(--kb-surface); border-color: var(--key-border);">
+      <div class="flex items-center justify-between gap-1">
+        <div class="flex items-center gap-1">
+          <!-- Emoji Button -->
+          <button id="btn-open-emoji" type="button" title="Emojis & Flags" class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95" style="background: var(--key-special); color: var(--key-text);">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <path d="M8.5 14.5c.9 1.5 2.1 2.2 3.5 2.2s2.6-.7 3.5-2.2"/>
+              <circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+              <circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+
+          <!-- Fonts Button (ፎ matched to toolbar row scale) -->
+          <button id="btn-open-fonts" type="button" title="Ethiopic & UI Fonts" class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95" style="background: var(--key-special); color: var(--key-text);">
+            <span class="font-ethiopic text-[15.5px] font-bold leading-none" style="color: var(--key-text);">ፎ</span>
+          </button>
+
+          <!-- ሀለመ / ሳድስ Switch -->
+          <button id="btn-toggle-fidel-mode" type="button" title="Switch ሀለመ (1st Order) / ሳድስ (6th Order)" class="fidel-switch">
+            <span class="fidel-switch-thumb"></span>
+            <span class="fidel-switch-label font-ethiopic" style="color: var(--key-text);">ሀለመ</span>
+            <span class="fidel-switch-label font-ethiopic" style="color: var(--key-text);">ሳድስ</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <!-- Themes Drawer Button (Classic Palette Icon) -->
+          <button id="btn-open-themes" type="button" title="22 Themes" class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95" style="background: var(--key-special); color: var(--key-text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </button>
+
+          <!-- Tools Hub Button -->
+          <button id="btn-open-tools" type="button" title="Tools & Clipboard" class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95" style="background: var(--key-special); color: var(--key-text);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </button>
+
+          <!-- Settings Modal Button -->
+          <button id="btn-open-settings" type="button" title="Keyboard Settings" class="w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95" style="background: var(--key-special); color: var(--key-text);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Predictive Suggestions Bar -->
+      <div id="strip-predict" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-h-[34px]">
+        <div id="prediction-list" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <!-- Fidel 8-Order & Merged Variant Bar -->
+      <div id="strip-fidel" class="hidden items-center justify-between gap-1.5 py-0.5 min-h-[34px]">
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1">
+          <div id="fidel-homophone-group" class="hidden items-center gap-1 pr-1.5 mr-1 border-r shrink-0" style="border-color: var(--key-border);"></div>
+          <span id="fidel-strip-hint" class="text-[11px] font-ethiopic font-semibold px-1.5 shrink-0" style="color: var(--key-subtext);"></span>
+          <div id="fidel-orders-row" class="flex items-center gap-1"></div>
+        </div>
+        <button id="btn-close-fidel-strip" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0" style="background: var(--key-special); color: var(--key-subtext);">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Keys Container -->
+    <div id="keyboard-body" class="px-1.5 pt-1 pb-2 flex flex-col gap-[6px]"></div>
+
+    <!-- Emoji & Flags Drawer -->
+    <div id="emoji-drawer" class="hidden flex-col h-[275px] p-2 gap-2" style="background: var(--kb-bg);">
+      <div class="flex items-center gap-1.5">
+        <input id="emoji-search" type="text" placeholder="Search emojis or flags (e.g. skull, ethiopia, 🫠, 🥹)..." class="flex-1 h-8 px-3 rounded-xl text-xs focus:outline-none" style="background: var(--key-bg); color: var(--key-text); border: 1px solid var(--key-border);" />
+        <button id="btn-emoji-backspace" type="button" title="Backspace" class="h-8 px-2.5 rounded-xl flex items-center justify-center transition active:scale-95" style="background: var(--key-special); color: var(--key-text); border: 1px solid var(--key-border);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 6H8l-6 6 6 6h13a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/>
+            <line x1="17" y1="9.5" x2="12" y2="14.5"/>
+            <line x1="12" y1="9.5" x2="17" y2="14.5"/>
+          </svg>
+        </button>
+        <!-- Prominent Return-to-Keyboard Button -->
+        <button id="btn-close-emoji" type="button" title="Back to Keyboard" class="h-8 px-3.5 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-xs transition active:scale-95" style="background: var(--accent); color: var(--accent-text);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+            <path d="M6 9h1M10 9h1M14 9h1M18 9h1M6 12h1M10 12h4M17 12h2M7 15h10"/>
+          </svg>
+          <span>Keys</span>
+        </button>
+      </div>
+
+      <div id="emoji-cat-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div id="emoji-grid" class="flex-1 overflow-y-auto no-scrollbar grid grid-cols-6 sm:grid-cols-8 gap-1.5 content-start pr-0.5"></div>
+    </div>
+
+    <!-- Fonts Drawer -->
+    <div id="font-drawer" class="hidden flex-col h-[275px] p-2.5 gap-2" style="background: var(--kb-bg);">
+      <div class="flex items-center justify-between pb-1 border-b" style="border-color: var(--key-border);">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--key-text);">Typography Engine</span>
+        </div>
+        <button id="btn-close-fonts" type="button" class="text-xs px-3 py-1 rounded-full font-bold transition active:scale-95" style="background: var(--accent); color: var(--accent-text);">Done</button>
+      </div>
+      <div id="font-list-container" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5 pr-0.5"></div>
+    </div>
+
+    <!-- Themes Drawer -->
+    <div id="theme-drawer" class="hidden flex-col h-[275px] p-2.5 gap-2" style="background: var(--kb-bg);">
+      <div class="flex items-center justify-between pb-1 border-b" style="border-color: var(--key-border);">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--key-text);">22 Chromatic Themes</span>
+        </div>
+        <button id="btn-close-themes" type="button" class="text-xs px-3 py-1 rounded-full font-bold transition active:scale-95" style="background: var(--accent); color: var(--accent-text);">Done</button>
+      </div>
+      <div id="drawer-theme-grid" class="flex-1 overflow-y-auto no-scrollbar grid grid-cols-2 sm:grid-cols-3 gap-2 content-start pr-0.5"></div>
+    </div>
+
+    <!-- Tools Hub & Clipboard/Edit Drawer -->
+    <div id="feature-drawer" class="hidden flex-col h-[275px] p-2.5 gap-2" style="background: var(--kb-bg);">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button id="btn-back-hub" type="button" class="text-xs px-2 py-1 rounded-lg font-semibold" style="background: var(--key-special); color: var(--key-text);">← Hub</button>
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--key-subtext);">FidelByte Tools</span>
+        </div>
+        <button id="btn-close-drawer" type="button" class="text-xs px-2.5 py-1 rounded-lg font-semibold" style="background: var(--key-special); color: var(--key-text);">Close</button>
+      </div>
+
+      <div id="panel-hub" class="drawer-panel grid grid-cols-2 gap-2 flex-1 content-start">
+        <button type="button" data-target="clipboard" class="hub-tile p-3 rounded-xl border text-left transition active:scale-95" style="background: var(--key-bg); border-color: var(--key-border);">
+          <div class="text-sm font-bold" style="color: var(--key-text);">📋 Clipboard</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--key-subtext);">Saved snippets & quick paste</div>
+        </button>
+        <button type="button" data-target="editpad" class="hub-tile p-3 rounded-xl border text-left transition active:scale-95" style="background: var(--key-bg); border-color: var(--key-border);">
+          <div class="text-sm font-bold" style="color: var(--key-text);">↔️ Cursor & Edit</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--key-subtext);">Move cursor, select, copy, cut</div>
+        </button>
+        <button type="button" data-target="themes" class="hub-tile p-3 rounded-xl border text-left transition active:scale-95" style="background: var(--key-bg); border-color: var(--key-border);">
+          <div class="text-sm font-bold" style="color: var(--key-text);">🎨 22 Themes</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--key-subtext);">Open theme color palettes</div>
+        </button>
+        <button type="button" data-target="settings" class="hub-tile p-3 rounded-xl border text-left transition active:scale-95" style="background: var(--key-bg); border-color: var(--key-border);">
+          <div class="text-sm font-bold" style="color: var(--key-text);">⚙️ Settings</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--key-subtext);">Sound, haptics, height & borders</div>
+        </button>
+      </div>
+
+      <div id="panel-clipboard" class="drawer-panel hidden flex-col gap-2 flex-1 overflow-y-auto no-scrollbar">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold" style="color: var(--key-subtext);">Tap a snippet to insert</span>
+          <button id="btn-save-clip" type="button" class="text-xs px-2.5 py-1 rounded-lg font-bold" style="background: var(--accent); color: var(--accent-text);">+ Save Editor Text</button>
+        </div>
+        <div id="clipboard-list" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <div id="panel-editpad" class="drawer-panel hidden grid grid-cols-4 gap-1.5 flex-1 content-start">
+        <button type="button" data-act="left" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-bg); color: var(--key-text);">← Left</button>
+        <button type="button" data-act="right" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-bg); color: var(--key-text);">Right →</button>
+        <button type="button" data-act="home" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-bg); color: var(--key-text);">Start</button>
+        <button type="button" data-act="end" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-bg); color: var(--key-text);">End</button>
+        <button type="button" data-act="selectAll" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-special); color: var(--key-text);">Select All</button>
+        <button type="button" data-act="copy" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-special); color: var(--key-text);">Copy</button>
+        <button type="button" data-act="cut" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-special); color: var(--key-text);">Cut</button>
+        <button type="button" data-act="clear" class="edit-action py-2.5 rounded-xl text-xs font-bold" style="background: var(--key-special); color: var(--key-text);">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[88vh] rounded-3xl p-4 flex flex-col gap-3 border shadow-2xl overflow-hidden" style="background: var(--kb-surface); border-color: var(--accent); color: var(--key-text);">
+      <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--key-border);">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent); box-shadow: 0 0 10px var(--accent);"></span>
+          <h2 class="text-sm font-extrabold tracking-wide uppercase">FidelByte Control Core</h2>
+        </div>
+        <button id="btn-close-settings" type="button" class="text-xs px-3 py-1 rounded-full font-bold transition active:scale-95" style="background: var(--accent); color: var(--accent-text);">Done</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-3 pr-0.5">
+        <!-- Tactile & Audio -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[10.5px] font-bold uppercase tracking-widest px-1" style="color: var(--accent);">Haptics & Feedback</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Key Sound</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Acoustic click</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-sound" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Vibration</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Tactile pulse</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-vibrate" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Key Preview</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Pop-up bubble</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-popup" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Key Borders</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Crisp outlines</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-borders" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Smart Typing Assist -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[10.5px] font-bold uppercase tracking-widest px-1" style="color: var(--accent);">Smart Input & Action Key</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Auto-Caps</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Start of sentence</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-autocaps" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Double-Space .</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Inserts ። or .</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-doublespace" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer sm:col-span-2" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Smart URL-Only Go Key</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Keeps ↵ safe in chats; switches to Go only for URLs/domains</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-autogo" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer sm:col-span-2" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Guard Send Key (2-Tap Confirm)</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Prevents sending unfinished chat messages by accident</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-sendguard" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer sm:col-span-2" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Learn Typed Words <span id="learned-words-count" class="text-[10px] font-mono opacity-80">(0 saved)</span></div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Automatically remembers new Amharic & English words you type</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-learnwords" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Word Predictions</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Show suggestion strip</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-predictions" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Spacebar Cursor</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Glide to move cursor</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-spacecursor" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Swipe Delete Word</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Slide ⌫ left to erase</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-swipedelete" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer" style="background: var(--key-bg); border-color: var(--key-border);">
+              <div>
+                <div class="font-semibold">Homophone Hints</div>
+                <div class="text-[10px]" style="color: var(--key-subtext);">Show ሐ·ኀ / ሠ / ዐ badges</div>
+              </div>
+              <span class="neo-toggle"><input id="toggle-subbadges" type="checkbox" /><span class="neo-toggle-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Ergonomics & Timing -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10.5px] font-bold uppercase tracking-widest px-1" style="color: var(--accent);">One-Handed Reach</span>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl border" style="background: var(--key-special); border-color: var(--key-border);">
+              <button type="button" data-hand="off" class="hand-btn py-1.5 rounded-xl text-[11px] font-bold transition">Full</button>
+              <button type="button" data-hand="left" class="hand-btn py-1.5 rounded-xl text-[11px] font-bold transition">Left</button>
+              <button type="button" data-hand="right" class="hand-btn py-1.5 rounded-xl text-[11px] font-bold transition">Right</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10.5px] font-bold uppercase tracking-widest px-1" style="color: var(--accent);">Fidel Key Font Size</span>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl border" style="background: var(--key-special); border-color: var(--key-border);">
+              <button type="button" data-fsize="sm" class="fsize-btn py-1.5 rounded-xl text-[11px] font-bold transition">Compact</button>
+              <button type="button" data-fsize="md" class="fsize-btn py-1.5 rounded-xl text-[11px] font-bold transition">Standard</button>
+              <button type="button" data-fsize="lg" class="fsize-btn py-1.5 rounded-xl text-[11px] font-bold transition">Large</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10.5px] font-bold uppercase tracking-widest px-1" style="color: var(--accent);">Key Row Height</span>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl border" style="background: var(--key-special); border-color: var(--key-border);">
+              <button type="button" data-height="compact" class="height-btn py-1.5 rounded-xl text-[11px] font-bold transition">Compact</button>
+              <button type="button" data-height="normal" class="height-btn py-1.5 rounded-xl text-[11px] font-bold transition">Normal</button>
+              <button type="button" data-height="tall" class="height-btn py-1.5 rounded-xl text-[11px] font-bold transition">Tall</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10.5px] font-bold uppercase tracking-widest px-1" style="color: var(--accent);">Long-Press Speed</span>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl border" style="background: var(--key-special); border-color: var(--key-border);">
+              <button type="button" data-delay="220" class="delay-btn py-1.5 rounded-xl text-[11px] font-bold transition">Fast</button>
+              <button type="button" data-delay="340" class="delay-btn py-1.5 rounded-xl text-[11px] font-bold transition">Normal</button>
+              <button type="button" data-delay="500" class="delay-btn py-1.5 rounded-xl text-[11px] font-bold transition">Slow</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-clear-learned" type="button" class="flex-1 py-2.5 rounded-2xl text-xs font-bold border transition active:scale-[0.99]" style="background: var(--key-special); border-color: var(--key-border); color: var(--key-text);">Clear Learned Dictionary</button>
+        <button id="btn-reset-defaults" type="button" class="flex-1 py-2.5 rounded-2xl text-xs font-bold border transition active:scale-[0.99]" style="background: var(--key-special); border-color: var(--key-border); color: var(--key-subtext);">Factory Defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popups & Toast -->
+  <div id="key-popup"></div>
+  <div id="longpress-overlay" class="hidden fixed inset-0 z-60">
+    <div id="longpress-grid"></div>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. THEMES, FONTS, FIDEL ORDERS & LAYOUTS
+    // =========================================================================
+    const THEMES = [
+      { id: 'gboard-dark', name: 'Gboard Matte Dark', vars: { '--kb-bg': '#1a1a1a', '--kb-surface': '#202020', '--key-bg': '#323232', '--key-special': '#262626', '--key-text': '#f3f4f6', '--key-subtext': '#b5b8bf', '--key-border': 'rgba(255,255,255,0.04)', '--accent': '#8ab4f8', '--accent-soft': 'rgba(138,180,248,0.16)', '--accent-text': '#0b192c' } },
+      { id: 'abyss-blue', name: 'Abyssal Night', vars: { '--kb-bg': '#0b1220', '--kb-surface': '#101a2e', '--key-bg': '#182642', '--key-special': '#121d33', '--key-text': '#eef4ff', '--key-subtext': '#93a8cf', '--key-border': 'rgba(147,168,207,0.14)', '--accent': '#60a5fa', '--accent-soft': 'rgba(96,165,250,0.18)', '--accent-text': '#071324' } },
+      { id: 'ethiopia-emerald', name: 'Emerald Green', vars: { '--kb-bg': '#0b1914', '--kb-surface': '#10241d', '--key-bg': '#18342a', '--key-special': '#122820', '--key-text': '#ecfdf5', '--key-subtext': '#86efac', '--key-border': 'rgba(134,239,172,0.14)', '--accent': '#34d399', '--accent-soft': 'rgba(52,211,153,0.18)', '--accent-text': '#052016' } },
+      { id: 'amber-gold', name: 'Meskel Amber', vars: { '--kb-bg': '#18130a', '--kb-surface': '#221a0e', '--key-bg': '#322614', '--key-special': '#271e10', '--key-text': '#fefce8', '--key-subtext': '#fcd34d', '--key-border': 'rgba(252,211,77,0.14)', '--accent': '#fbbf24', '--accent-soft': 'rgba(251,191,36,0.18)', '--accent-text': '#231703' } },
+      { id: 'crimson-velvet', name: 'Crimson Velvet', vars: { '--kb-bg': '#190c10', '--kb-surface': '#241117', '--key-bg': '#361822', '--key-special': '#29121a', '--key-text': '#fff1f2', '--key-subtext': '#fda4af', '--key-border': 'rgba(253,164,175,0.14)', '--accent': '#fb7185', '--accent-soft': 'rgba(251,113,133,0.18)', '--accent-text': '#28070e' } },
+      { id: 'amethyst-dusk', name: 'Amethyst Dusk', vars: { '--kb-bg': '#130e1e', '--kb-surface': '#1b142b', '--key-bg': '#291e40', '--key-special': '#201733', '--key-text': '#f5f3ff', '--key-subtext': '#c4b5fd', '--key-border': 'rgba(196,181,253,0.14)', '--accent': '#a78bfa', '--accent-soft': 'rgba(167,139,250,0.18)', '--accent-text': '#170d2e' } },
+      { id: 'teal-lagoon', name: 'Teal Lagoon', vars: { '--kb-bg': '#091719', '--kb-surface': '#0e2226', '--key-bg': '#153338', '--key-special': '#10272b', '--key-text': '#ecfeff', '--key-subtext': '#67e8f9', '--key-border': 'rgba(103,232,249,0.14)', '--accent': '#22d3ee', '--accent-soft': 'rgba(34,211,238,0.18)', '--accent-text': '#042026' } },
+      { id: 'sandstone-light', name: 'Sandstone Light', vars: { '--kb-bg': '#eceae4', '--kb-surface': '#e3e0d8', '--key-bg': '#ffffff', '--key-special': '#dcd8ce', '--key-text': '#1c1917', '--key-subtext': '#57534e', '--key-border': 'rgba(28,25,23,0.1)', '--accent': '#2563eb', '--accent-soft': 'rgba(37,99,235,0.14)', '--accent-text': '#ffffff' } },
+      { id: 'pure-snow', name: 'Pure Day Light', vars: { '--kb-bg': '#f1f3f4', '--kb-surface': '#e8eaed', '--key-bg': '#ffffff', '--key-special': '#dadce0', '--key-text': '#202124', '--key-subtext': '#5f6368', '--key-border': 'rgba(0,0,0,0.09)', '--accent': '#1a73e8', '--accent-soft': 'rgba(26,115,232,0.14)', '--accent-text': '#ffffff' } },
+      { id: 'nord-frost', name: 'Nord Slate', vars: { '--kb-bg': '#1e2430', '--kb-surface': '#252c3b', '--key-bg': '#323b4e', '--key-special': '#283040', '--key-text': '#eceff4', '--key-subtext': '#88c0d0', '--key-border': 'rgba(236,239,244,0.1)', '--accent': '#88c0d0', '--accent-soft': 'rgba(136,192,208,0.18)', '--accent-text': '#132026' } },
+      { id: 'mocha-espresso', name: 'Buna Espresso', vars: { '--kb-bg': '#16110e', '--kb-surface': '#201814', '--key-bg': '#2f231d', '--key-special': '#251c17', '--key-text': '#faf5f0', '--key-subtext': '#d6b8a3', '--key-border': 'rgba(214,184,163,0.13)', '--accent': '#d99b66', '--accent-soft': 'rgba(217,155,102,0.18)', '--accent-text': '#211206' } },
+      { id: 'forest-moss', name: 'Highland Moss', vars: { '--kb-bg': '#101610', '--kb-surface': '#161f16', '--key-bg': '#223022', '--key-special': '#1a251a', '--key-text': '#f0fdf4', '--key-subtext': '#a3e635', '--key-border': 'rgba(163,230,53,0.13)', '--accent': '#a3e635', '--accent-soft': 'rgba(163,230,53,0.16)', '--accent-text': '#142204' } },
+      { id: 'rose-quartz', name: 'Rose Quartz', vars: { '--kb-bg': '#f7eef1', '--kb-surface': '#f0e2e7', '--key-bg': '#ffffff', '--key-special': '#e6d3da', '--key-text': '#2c1820', '--key-subtext': '#7a4e5d', '--key-border': 'rgba(44,24,32,0.1)', '--accent': '#db2777', '--accent-soft': 'rgba(219,39,119,0.14)', '--accent-text': '#ffffff' } },
+      { id: 'mint-breeze', name: 'Mint Breeze', vars: { '--kb-bg': '#eaf5f1', '--kb-surface': '#dff0ea', '--key-bg': '#ffffff', '--key-special': '#cfe6de', '--key-text': '#102a22', '--key-subtext': '#3f6c5d', '--key-border': 'rgba(16,42,34,0.1)', '--accent': '#059669', '--accent-soft': 'rgba(5,150,105,0.14)', '--accent-text': '#ffffff' } },
+      { id: 'graphite-oled', name: 'OLED Pitch', vars: { '--kb-bg': '#050505', '--kb-surface': '#0c0c0c', '--key-bg': '#1a1a1a', '--key-special': '#131313', '--key-text': '#ffffff', '--key-subtext': '#9ca3af', '--key-border': 'rgba(255,255,255,0.1)', '--accent': '#38bdf8', '--accent-soft': 'rgba(56,189,248,0.18)', '--accent-text': '#041824' } },
+      { id: 'copper-bronze', name: 'Axum Bronze', vars: { '--kb-bg': '#19120d', '--kb-surface': '#241a13', '--key-bg': '#35261c', '--key-special': '#291e16', '--key-text': '#fff7ed', '--key-subtext': '#fdba74', '--key-border': 'rgba(253,186,116,0.14)', '--accent': '#fb923c', '--accent-soft': 'rgba(251,146,60,0.18)', '--accent-text': '#251002' } },
+      { id: 'indigo-night', name: 'Indigo Ink', vars: { '--kb-bg': '#0d1021', '--kb-surface': '#131730', '--key-bg': '#1d2347', '--key-special': '#161b38', '--key-text': '#eef2ff', '--key-subtext': '#a5b4fc', '--key-border': 'rgba(165,180,252,0.14)', '--accent': '#818cf8', '--accent-soft': 'rgba(129,140,248,0.18)', '--accent-text': '#0e1230' } },
+      { id: 'coral-sunset', name: 'Rift Sunset', vars: { '--kb-bg': '#1b100e', '--kb-surface': '#261614', '--key-bg': '#38211e', '--key-special': '#2c1917', '--key-text': '#fff5f5', '--key-subtext': '#fca5a5', '--key-border': 'rgba(252,165,165,0.14)', '--accent': '#f87171', '--accent-soft': 'rgba(248,113,113,0.18)', '--accent-text': '#290909' } },
+      { id: 'sky-cloud', name: 'Sky Cloud', vars: { '--kb-bg': '#ebf3fa', '--kb-surface': '#dfebf6', '--key-bg': '#ffffff', '--key-special': '#cfe0f0', '--key-text': '#0f2537', '--key-subtext': '#476885', '--key-border': 'rgba(15,37,55,0.1)', '--accent': '#0284c7', '--accent-soft': 'rgba(2,132,199,0.14)', '--accent-text': '#ffffff' } },
+      { id: 'lavender-mist', name: 'Lavender Mist', vars: { '--kb-bg': '#f2effa', '--kb-surface': '#e7e2f5', '--key-bg': '#ffffff', '--key-special': '#dbd3f0', '--key-text': '#1f1636', '--key-subtext': '#5c4b85', '--key-border': 'rgba(31,22,54,0.1)', '--accent': '#7c3aed', '--accent-soft': 'rgba(124,58,237,0.14)', '--accent-text': '#ffffff' } },
+      { id: 'lime-cyber', name: 'Cyber Lime', vars: { '--kb-bg': '#0c140e', '--kb-surface': '#121e15', '--key-bg': '#1b2e20', '--key-special': '#152419', '--key-text': '#f0fdf4', '--key-subtext': '#4ade80', '--key-border': 'rgba(74,222,128,0.15)', '--accent': '#4ade80', '--accent-soft': 'rgba(74,222,128,0.18)', '--accent-text': '#052310' } },
+      { id: 'warm-paper', name: 'Parchment', vars: { '--kb-bg': '#e7e1d5', '--kb-surface': '#ddd5c6', '--key-bg': '#faf7f2', '--key-special': '#d2c9b8', '--key-text': '#262118', '--key-subtext': '#6b5e4c', '--key-border': 'rgba(38,33,24,0.11)', '--accent': '#b45309', '--accent-soft': 'rgba(180,83,9,0.14)', '--accent-text': '#ffffff' } }
+    ];
+
+    const ETHIOPIC_FONTS = [
+      { id: 'noto-sans', name: 'Noto Sans Ethiopic', tag: 'Modern Sans', css: "'Noto Sans Ethiopic', 'Abyssinica SIL', sans-serif", sample: 'ሰላም ኢትዮጵያ • ሀ ሁ ሂ ሃ ሄ ህ ሆ' },
+      { id: 'menbere', name: 'Menbere Ethiopic', tag: 'New Display', css: "'Menbere', 'Noto Sans Ethiopic', sans-serif", sample: 'መንበረ ፊደል • አዲስ ዘመናዊ ቅርጽ' },
+      { id: 'noto-looped', name: 'Noto Looped Ethiopic', tag: 'New Calligraphic', css: "'Noto Looped Ethiopic', 'Noto Sans Ethiopic', sans-serif", sample: 'የተጠቀለለ ፊደል • ውብ አጻጻፍ' },
+      { id: 'noto-serif', name: 'Noto Serif Ethiopic', tag: 'Editorial Serif', css: "'Noto Serif Ethiopic', 'Abyssinica SIL', serif", sample: 'መጽሐፍ ቅዱስ • ግዕዝና አማርኛ' },
+      { id: 'tiro-ethiopic', name: 'Tiro Ethiopic', tag: 'Classic Book', css: "'Tiro Ethiopic', 'Abyssinica SIL', serif", sample: 'ጥንታዊ የመጽሐፍ ፊደል • ታሪክና ቅርስ' },
+      { id: 'abyssinica', name: 'Abyssinica SIL', tag: 'Traditional SIL', css: "'Abyssinica SIL', 'Noto Sans Ethiopic', serif", sample: 'ኢትዮጵያ ሀገሬ • ፩ ፪ ፫ ፬ ፭' },
+      { id: 'kefa', name: 'Kefa Ethiopic', tag: 'Apple / System', css: "'Kefa', 'Noto Sans Ethiopic', sans-serif", sample: 'ፍቅር ያሸንፋል • ሰላምታ' },
+      { id: 'inter-ui', name: 'Inter + Ethiopic', tag: 'Bilingual UI', css: "'Inter', 'Noto Sans Ethiopic', sans-serif", sample: 'FidelByte • ሰላም 123' },
+      { id: 'roboto-ui', name: 'Roboto + Ethiopic', tag: 'Android Gboard', css: "'Roboto', 'Noto Sans Ethiopic', sans-serif", sample: 'Android Style • አማርኛ ፊደል' },
+      { id: 'mono-code', name: 'JetBrains Mono', tag: 'Developer Mono', css: "'JetBrains Mono', 'Noto Sans Ethiopic', monospace", sample: '01_ሀለመ_ሳድስ • {ሰላም}' }
+    ];
+
+    const FIDEL_FORMS = {
+      'ሀ': ['ሀ', 'ሁ', 'ሂ', 'ሃ', 'ሄ', 'ህ', 'ሆ', 'ኋ'],
+      'ሐ': ['ሐ', 'ሑ', 'ሒ', 'ሓ', 'ሔ', 'ሕ', 'ሖ', 'ሗ'],
+      'ኀ': ['ኀ', 'ኁ', 'ኂ', 'ኃ', 'ኄ', 'ኅ', 'ኆ', 'ኋ'],
+      'ለ': ['ለ', 'ሉ', 'ሊ', 'ላ', 'ሌ', 'ል', 'ሎ', 'ሏ'],
+      'መ': ['መ', 'ሙ', 'ሚ', 'ማ', 'ሜ', 'ም', 'ሞ', 'ሟ'],
+      'ረ': ['ረ', 'ሩ', 'ሪ', 'ራ', 'ሬ', 'ር', 'ሮ', 'ሯ'],
+      'ሰ': ['ሰ', 'ሱ', 'ሲ', 'ሳ', 'ሴ', 'ስ', 'ሶ', 'ሷ'],
+      'ሠ': ['ሠ', 'ሡ', 'ሢ', 'ሣ', 'ሤ', 'ሥ', 'ሦ', 'ሧ'],
+      'ሸ': ['ሸ', 'ሹ', 'ሺ', 'ሻ', 'ሼ', 'ሽ', 'ሾ', 'ሿ'],
+      'ቀ': ['ቀ', 'ቁ', 'ቂ', 'ቃ', 'ቄ', 'ቅ', 'ቆ', 'ቋ'],
+      'በ': ['በ', 'ቡ', 'ቢ', 'ባ', 'ቤ', 'ብ', 'ቦ', 'ቧ'],
+      'ቨ': ['ቨ', 'ቩ', 'ቪ', 'ቫ', 'ቬ', 'ቭ', 'ቮ', 'ቯ'],
+      'ተ': ['ተ', 'ቱ', 'ቲ', 'ታ', 'ቴ', 'ት', 'ቶ', 'ቷ'],
+      'ቸ': ['ቸ', 'ቹ', 'ቺ', 'ቻ', 'ቼ', 'ች', 'ቾ', 'ቿ'],
+      'ነ': ['ነ', 'ኑ', 'ኒ', 'ና', 'ኔ', 'ን', 'ኖ', 'ኗ'],
+      'ኘ': ['ኘ', 'ኙ', 'ኚ', 'ኛ', 'ኜ', 'ኝ', 'ኞ', 'ኟ'],
+      'አ': ['አ', 'ኡ', 'ኢ', 'ኣ', 'ኤ', 'እ', 'ኦ', 'ኧ'],
+      'ዐ': ['ዐ', 'ዑ', 'ዒ', 'ዓ', 'ዔ', 'ዕ', 'ዖ', ''],
+      'ከ': ['ከ', 'ኩ', 'ኪ', 'ካ', 'ኬ', 'ክ', 'ኮ', 'ኳ'],
+      'ወ': ['ወ', 'ዉ', 'ዊ', 'ዋ', 'ዌ', 'ው', 'ዎ', ''],
+      'ዘ': ['ዘ', 'ዙ', 'ዚ', 'ዛ', 'ዜ', 'ዝ', 'ዞ', 'ዟ'],
+      'ዠ': ['ዠ', 'ዡ', 'ዢ', 'ዣ', 'ዤ', 'ዥ', 'ዦ', 'ዧ'],
+      'የ': ['የ', 'ዩ', 'ዪ', 'ያ', 'ዬ', 'ይ', 'ዮ', ''],
+      'ደ': ['ደ', 'ዱ', 'ዲ', 'ዳ', 'ዴ', 'ድ', 'ዶ', 'ዷ'],
+      'ጀ': ['ጀ', 'ጁ', 'ጂ', 'ጃ', 'ጄ', 'ጅ', 'ጆ', 'ጇ'],
+      'ገ': ['ገ', 'ጉ', 'ጊ', 'ጋ', 'ጌ', 'ግ', 'ጎ', 'ጓ'],
+      'ጠ': ['ጠ', 'ጡ', 'ጢ', 'ጣ', 'ጤ', 'ጥ', 'ጦ', 'ጧ'],
+      'ጨ': ['ጨ', 'ጩ', 'ጪ', 'ጫ', 'ጬ', 'ጭ', 'ጮ', 'ጯ'],
+      'ጰ': ['ጰ', 'ጱ', 'ጲ', 'ጳ', 'ጴ', 'ጵ', 'ጶ', 'ጷ'],
+      'ጸ': ['ጸ', 'ጹ', 'ጺ', 'ጻ', 'ጼ', 'ጽ', 'ጾ', 'ጿ'],
+      'ፀ': ['ፀ', 'ፁ', 'ፂ', 'ፃ', 'ፄ', 'ፅ', 'ፆ', ''],
+      'ፈ': ['ፈ', 'ፉ', 'ፊ', 'ፋ', 'ፌ', 'ፍ', 'ፎ', 'ፏ'],
+      'ፐ': ['ፐ', 'ፑ', 'ፒ', 'ፓ', 'ፔ', 'ፕ', 'ፖ', 'ፗ']
+    };
+
+    const ORDER_NAMES = ['ግዕዝ (1st)', 'ካዕብ (2nd)', 'ሣልስ (3rd)', 'ራብዕ (4th)', 'ኃምስ (5th)', 'ሳድስ (6th)', 'ሳብዕ (7th)', 'ዘመደ ራብዕ (8th)'];
+
+    const SADIS_TO_GEEZ_MAP = {
+      'ህ': 'ሀ', 'ሕ': 'ሐ', 'ኅ': 'ኀ', 'ል': 'ለ', 'ም': 'መ', 'ር': 'ረ', 'ስ': 'ሰ', 'ሥ': 'ሠ',
+      'ሽ': 'ሸ', 'ቅ': 'ቀ', 'ብ': 'በ', 'ቭ': 'ቨ', 'ት': 'ተ', 'ች': 'ቸ', 'ን': 'ነ', 'ኝ': 'ኘ',
+      'እ': 'አ', 'ዕ': 'ዐ', 'ክ': 'ከ', 'ው': 'ወ', 'ዝ': 'ዘ', 'ዥ': 'ዠ', 'ይ': 'የ', 'ድ': 'ደ',
+      'ጅ': 'ጀ', 'ግ': 'ገ', 'ጥ': 'ጠ', 'ጭ': 'ጨ', 'ጵ': 'ጰ', 'ጽ': 'ጸ', 'ፅ': 'ፀ', 'ፍ': 'ፈ', 'ፕ': 'ፐ'
+    };
+
+    // Merged same-sound & related Fidel keys (10 / 8 / 8 layout)
+    const AM_ROWS_GEEZ = [
+      [
+        { char: 'ሀ', sub: 'ሐ·ኀ', width: 'flex-1' },
+        { char: 'ለ', width: 'flex-1' },
+        { char: 'መ', width: 'flex-1' },
+        { char: 'ረ', width: 'flex-1' },
+        { char: 'ሰ', sub: 'ሠ', width: 'flex-1' },
+        { char: 'ሸ', width: 'flex-1' },
+        { char: 'ቀ', width: 'flex-1' },
+        { char: 'በ', sub: 'ቨ', width: 'flex-1' },
+        { char: 'ተ', width: 'flex-1' },
+        { char: 'ቸ', width: 'flex-1' }
+      ],
+      [
+        { char: 'ነ', width: 'flex-1' },
+        { char: 'ኘ', width: 'flex-1' },
+        { char: 'አ', sub: 'ዐ', width: 'flex-1' },
+        { char: 'ከ', width: 'flex-1' },
+        { char: 'ወ', width: 'flex-1' },
+        { char: 'ዘ', sub: 'ዠ', width: 'flex-1' },
+        { char: 'የ', width: 'flex-1' },
+        { char: 'ደ', width: 'flex-1' }
+      ],
+      [
+        { type: 'mode', label: '፡።', target: 'SYM_GEEZ', width: 'w-[13.5%]' },
+        { char: 'ጀ', width: 'flex-1' },
+        { char: 'ገ', width: 'flex-1' },
+        { char: 'ጠ', sub: 'ጨ', width: 'flex-1' },
+        { char: 'ጰ', width: 'flex-1' },
+        { char: 'ጸ', sub: 'ፀ', width: 'flex-1' },
+        { char: 'ፈ', width: 'flex-1' },
+        { char: 'ፐ', width: 'flex-1' },
+        { type: 'backspace', width: 'w-[14%]' }
+      ],
+      [
+        { type: 'mode', label: '?123', target: 'SYM1', width: 'w-[12.5%]' },
+        { char: '፣', width: 'w-[10%]' },
+        { type: 'lang', width: 'w-[11%]' },
+        { type: 'space', label: 'አማርኛ', width: 'flex-1' },
+        { char: '።', width: 'w-[10%]' },
+        { type: 'enter', width: 'w-[13.5%]' }
+      ]
+    ];
+
+    const AM_ROWS_SADIS = [
+      [
+        { char: 'ህ', sub: 'ሕ·ኅ', width: 'flex-1' },
+        { char: 'ል', width: 'flex-1' },
+        { char: 'ም', width: 'flex-1' },
+        { char: 'ር', width: 'flex-1' },
+        { char: 'ስ', sub: 'ሥ', width: 'flex-1' },
+        { char: 'ሽ', width: 'flex-1' },
+        { char: 'ቅ', width: 'flex-1' },
+        { char: 'ብ', sub: 'ቭ', width: 'flex-1' },
+        { char: 'ት', width: 'flex-1' },
+        { char: 'ች', width: 'flex-1' }
+      ],
+      [
+        { char: 'ን', width: 'flex-1' },
+        { char: 'ኝ', width: 'flex-1' },
+        { char: 'እ', sub: 'ዕ', width: 'flex-1' },
+        { char: 'ክ', width: 'flex-1' },
+        { char: 'ው', width: 'flex-1' },
+        { char: 'ዝ', sub: 'ዥ', width: 'flex-1' },
+        { char: 'ይ', width: 'flex-1' },
+        { char: 'ድ', width: 'flex-1' }
+      ],
+      [
+        { type: 'mode', label: '፡።', target: 'SYM_GEEZ', width: 'w-[13.5%]' },
+        { char: 'ጅ', width: 'flex-1' },
+        { char: 'ግ', width: 'flex-1' },
+        { char: 'ጥ', sub: 'ጭ', width: 'flex-1' },
+        { char: 'ጵ', width: 'flex-1' },
+        { char: 'ጽ', sub: 'ፅ', width: 'flex-1' },
+        { char: 'ፍ', width: 'flex-1' },
+        { char: 'ፕ', width: 'flex-1' },
+        { type: 'backspace', width: 'w-[14%]' }
+      ],
+      [
+        { type: 'mode', label: '?123', target: 'SYM1', width: 'w-[12.5%]' },
+        { char: '፣', width: 'w-[10%]' },
+        { type: 'lang', width: 'w-[11%]' },
+        { type: 'space', label: 'አማርኛ', width: 'flex-1' },
+        { char: '።', width: 'w-[10%]' },
+        { type: 'enter', width: 'w-[13.5%]' }
+      ]
+    ];
+
+    const EN_ROWS = [
+      [
+        { char: 'q', width: 'flex-1' }, { char: 'w', width: 'flex-1' }, { char: 'e', width: 'flex-1' },
+        { char: 'r', width: 'flex-1' }, { char: 't', width: 'flex-1' }, { char: 'y', width: 'flex-1' },
+        { char: 'u', width: 'flex-1' }, { char: 'i', width: 'flex-1' }, { char: 'o', width: 'flex-1' },
+        { char: 'p', width: 'flex-1' }
+      ],
+      [
+        { char: 'a', width: 'flex-1' }, { char: 's', width: 'flex-1' }, { char: 'd', width: 'flex-1' },
+        { char: 'f', width: 'flex-1' }, { char: 'g', width: 'flex-1' }, { char: 'h', width: 'flex-1' },
+        { char: 'j', width: 'flex-1' }, { char: 'k', width: 'flex-1' }, { char: 'l', width: 'flex-1' }
+      ],
+      [
+        { type: 'shift', width: 'w-[14%]' },
+        { char: 'z', width: 'flex-1' }, { char: 'x', width: 'flex-1' }, { char: 'c', width: 'flex-1' },
+        { char: 'v', width: 'flex-1' }, { char: 'b', width: 'flex-1' }, { char: 'n', width: 'flex-1' },
+        { char: 'm', width: 'flex-1' },
+        { type: 'backspace', width: 'w-[14%]' }
+      ],
+      [
+        { type: 'mode', label: '?123', target: 'SYM1', width: 'w-[12.5%]' },
+        { char: ',', width: 'w-[10%]' },
+        { type: 'lang', width: 'w-[11%]' },
+        { type: 'space', label: 'English', width: 'flex-1' },
+        { char: '.', width: 'w-[10%]' },
+        { type: 'enter', width: 'w-[13.5%]' }
+      ]
+    ];
+
+    const SYM_1 = [
+      [
+        { char: '1', width: 'flex-1' }, { char: '2', width: 'flex-1' }, { char: '3', width: 'flex-1' },
+        { char: '4', width: 'flex-1' }, { char: '5', width: 'flex-1' }, { char: '6', width: 'flex-1' },
+        { char: '7', width: 'flex-1' }, { char: '8', width: 'flex-1' }, { char: '9', width: 'flex-1' },
+        { char: '0', width: 'flex-1' }
+      ],
+      [
+        { char: '@', width: 'flex-1' }, { char: '#', width: 'flex-1' }, { char: '$', width: 'flex-1' },
+        { char: '%', width: 'flex-1' }, { char: '&', width: 'flex-1' }, { char: '-', width: 'flex-1' },
+        { char: '+', width: 'flex-1' }, { char: '(', width: 'flex-1' }, { char: ')', width: 'flex-1' }
+      ],
+      [
+        { type: 'mode', label: '=\\<', target: 'SYM2', width: 'w-[14%]' },
+        { char: '*', width: 'flex-1' }, { char: '"', width: 'flex-1' }, { char: "'", width: 'flex-1' },
+        { char: ':', width: 'flex-1' }, { char: ';', width: 'flex-1' }, { char: '!', width: 'flex-1' },
+        { char: '?', width: 'flex-1' },
+        { type: 'backspace', width: 'w-[14%]' }
+      ],
+      [
+        { type: 'mode', label: 'ABC', target: 'ALPHA', width: 'w-[14%]' },
+        { type: 'mode', label: '፩፪፫', target: 'SYM_GEEZ', width: 'w-[12%]' },
+        { type: 'space', label: 'Symbols', width: 'flex-1' },
+        { char: '.', width: 'w-[11%]' },
+        { type: 'enter', width: 'w-[14%]' }
+      ]
+    ];
+
+    const SYM_2 = [
+      [
+        { char: '~', width: 'flex-1' }, { char: '`', width: 'flex-1' }, { char: '|', width: 'flex-1' },
+        { char: '•', width: 'flex-1' }, { char: '√', width: 'flex-1' }, { char: 'π', width: 'flex-1' },
+        { char: '÷', width: 'flex-1' }, { char: '×', width: 'flex-1' }, { char: '¶', width: 'flex-1' },
+        { char: '∆', width: 'flex-1' }
+      ],
+      [
+        { char: '£', width: 'flex-1' }, { char: '¢', width: 'flex-1' }, { char: '€', width: 'flex-1' },
+        { char: '¥', width: 'flex-1' }, { char: '^', width: 'flex-1' }, { char: '°', width: 'flex-1' },
+        { char: '=', width: 'flex-1' }, { char: '{', width: 'flex-1' }, { char: '}', width: 'flex-1' }
+      ],
+      [
+        { type: 'mode', label: '?123', target: 'SYM1', width: 'w-[14%]' },
+        { char: '\\', width: 'flex-1' }, { char: '©', width: 'flex-1' }, { char: '®', width: 'flex-1' },
+        { char: '™', width: 'flex-1' }, { char: '[', width: 'flex-1' }, { char: ']', width: 'flex-1' },
+        { char: '<', width: 'flex-1' },
+        { type: 'backspace', width: 'w-[14%]' }
+      ],
+      [
+        { type: 'mode', label: 'ABC', target: 'ALPHA', width: 'w-[14%]' },
+        { type: 'mode', label: '፩፪፫', target: 'SYM_GEEZ', width: 'w-[12%]' },
+        { type: 'space', label: 'More Symbols', width: 'flex-1' },
+        { char: '>', width: 'w-[11%]' },
+        { type: 'enter', width: 'w-[14%]' }
+      ]
+    ];
+
+    // Complete Ge'ez Numerals (፩–፼) + Ethiopic Punctuation (፡።፣፤፥፦፧፨)
+    const SYM_GEEZ = [
+      [
+        { char: '፩', width: 'flex-1' }, { char: '፪', width: 'flex-1' }, { char: '፫', width: 'flex-1' },
+        { char: '፬', width: 'flex-1' }, { char: '፭', width: 'flex-1' }, { char: '፮', width: 'flex-1' },
+        { char: '፯', width: 'flex-1' }, { char: '፰', width: 'flex-1' }, { char: '፱', width: 'flex-1' },
+        { char: '፲', width: 'flex-1' }
+      ],
+      [
+        { char: '፳', width: 'flex-1' }, { char: '፴', width: 'flex-1' }, { char: '፵', width: 'flex-1' },
+        { char: '፶', width: 'flex-1' }, { char: '፷', width: 'flex-1' }, { char: '፸', width: 'flex-1' },
+        { char: '፹', width: 'flex-1' }, { char: '፺', width: 'flex-1' }, { char: '፻', width: 'flex-1' },
+        { char: '፼', width: 'flex-1' }
+      ],
+      [
+        { char: '፡', width: 'flex-1' }, { char: '።', width: 'flex-1' }, { char: '፣', width: 'flex-1' },
+        { char: '፤', width: 'flex-1' }, { char: '፥', width: 'flex-1' }, { char: '፦', width: 'flex-1' },
+        { char: '፧', width: 'flex-1' }, { char: '፨', width: 'flex-1' },
+        { type: 'backspace', width: 'w-[15.5%]' }
+      ],
+      [
+        { type: 'mode', label: 'ABC', target: 'ALPHA', width: 'w-[14%]' },
+        { type: 'mode', label: '?123', target: 'SYM1', width: 'w-[12%]' },
+        { type: 'space', label: 'ግዕዝ ቁጥር', width: 'flex-1' },
+        { char: '።', width: 'w-[11%]' },
+        { type: 'enter', width: 'w-[14%]' }
+      ]
+    ];
+
+    // Merged same-sound & related Fidel groups
+    const HOMOPHONE_GROUPS = {
+      'ሀ': ['ሀ', 'ሐ', 'ኀ'], 'ሐ': ['ሀ', 'ሐ', 'ኀ'], 'ኀ': ['ሀ', 'ሐ', 'ኀ'],
+      'ህ': ['ሀ', 'ሐ', 'ኀ'], 'ሕ': ['ሀ', 'ሐ', 'ኀ'], 'ኅ': ['ሀ', 'ሐ', 'ኀ'],
+      'ሰ': ['ሰ', 'ሠ'], 'ሠ': ['ሰ', 'ሠ'],
+      'ስ': ['ሰ', 'ሠ'], 'ሥ': ['ሰ', 'ሠ'],
+      'በ': ['በ', 'ቨ'], 'ቨ': ['በ', 'ቨ'],
+      'ብ': ['በ', 'ቨ'], 'ቭ': ['በ', 'ቨ'],
+      'አ': ['አ', 'ዐ'], 'ዐ': ['አ', 'ዐ'],
+      'እ': ['አ', 'ዐ'], 'ዕ': ['አ', 'ዐ'],
+      'ዘ': ['ዘ', 'ዠ'], 'ዠ': ['ዘ', 'ዠ'],
+      'ዝ': ['ዘ', 'ዠ'], 'ዥ': ['ዘ', 'ዠ'],
+      'ጠ': ['ጠ', 'ጨ'], 'ጨ': ['ጠ', 'ጨ'],
+      'ጥ': ['ጠ', 'ጨ'], 'ጭ': ['ጠ', 'ጨ'],
+      'ጸ': ['ጸ', 'ፀ'], 'ፀ': ['ጸ', 'ፀ'],
+      'ጽ': ['ጸ', 'ፀ'], 'ፅ': ['ጸ', 'ፀ']
+    };
+
+    const LONG_PRESS_MAP = {
+      '1': ['1', '፩', '¹', '½', '⅓', '¼', '⅛'],
+      '2': ['2', '፪', '²', '⅔'],
+      '3': ['3', '፫', '³', '¾', '⅜'],
+      '4': ['4', '፬', '⁴'],
+      '5': ['5', '፭', '⁵', '⅝'],
+      '6': ['6', '፮', '⁶'],
+      '7': ['7', '፯', '⁷', '⅞'],
+      '8': ['8', '፰', '⁸'],
+      '9': ['9', '፱', '⁹'],
+      '0': ['0', '፲', '፳', '፴', '፵', '፶', '፷', '፸', '፹', '፺', '፻', '፼', '⁰', '°'],
+      '@': ['@', 'gmail.com', 'outlook.com', 'yahoo.com', '.et', '.com'],
+      '#': ['#', '№', '♯'],
+      '$': ['$', 'ETB', 'ብር', '€', '£', '¥', '₹', '¢', '₿'],
+      '%': ['%', '‰', '‱'],
+      '&': ['&', '§', '¶'],
+      '-': ['-', '–', '—', '_', '•', '·'],
+      '+': ['+', '±', '×', '÷', '=', '≠', '≈'],
+      '(': ['(', '[', '{', '<', '«'],
+      ')': [')', ']', '}', '>', '»'],
+      '*': ['*', '★', '☆', '✦', '•', '†', '‡'],
+      '"': ['"', '«', '»', '“', '”', '„'],
+      "'": ["'", '‘', '’', '‚', '`'],
+      ':': [':', '፡', '።', '፥', '፦', '÷'],
+      ';': [';', '፤', '፣'],
+      '!': ['!', '¡', '‼', '⁉', '፨'],
+      '?': ['?', '¿', '፧', '⁉'],
+      '~': ['~', '≈', '≃', '≅', '∼'],
+      '•': ['•', '◦', '▪', '▫', '●', '○'],
+      '√': ['√', '∛', '∜', '∑', '∏', '∫'],
+      'π': ['π', 'Ω', 'μ', 'α', 'β', 'θ', 'λ'],
+      '÷': ['÷', '/', '⁄', '∕'],
+      '×': ['×', '*', '·', '•'],
+      '¶': ['¶', '§', '©', '®', '™'],
+      '∆': ['∆', '∇', '▲', '▼', '◆', '◇'],
+      '£': ['£', '€', '$', '¥', 'ETB', 'ብር'],
+      '¢': ['¢', '$', '€', '£', '¥'],
+      '€': ['€', '$', '£', '¥', 'ETB', 'ብር'],
+      '¥': ['¥', '$', '€', '£', '₩'],
+      '^': ['^', '↑', '↓', '←', '→', '↔'],
+      '°': ['°', '℃', '℉', '′', '″'],
+      '=': ['=', '≠', '≈', '≤', '≥', '≡'],
+      '{': ['{', '[', '(', '<'],
+      '}': ['}', ']', ')', '>'],
+      '\\': ['\\', '/', '|', '¦'],
+      '©': ['©', '®', '™', '℗'],
+      '®': ['®', '©', '™'],
+      '™': ['™', '©', '®'],
+      '[': ['[', '{', '(', '«'],
+      ']': [']', '}', ')', '»'],
+      '<': ['<', '≤', '«', '‹', '⟨'],
+      '>': ['>', '≥', '»', '›', '⟩'],
+      '.': ['.', '።', '…', '·', '•'],
+      ',': [',', '፣', '፤', ';'],
+      '።': ['።', '፡', '፣', '፤', '፥', '፦', '፧', '፨'],
+      '፣': ['፣', '፡', '።', '፤', '፥', '፦'],
+      '፩': ['፩', '፲', '፻', '1'],
+      '፪': ['፪', '፳', '2'],
+      '፫': ['፫', '፴', '3'],
+      '፬': ['፬', '፵', '4'],
+      '፭': ['፭', '፶', '5'],
+      '፮': ['፮', '፷', '6'],
+      '፯': ['፯', '፸', '7'],
+      '፰': ['፰', '፹', '8'],
+      '፱': ['፱', '፺', '9'],
+      '፲': ['፲', '፳', '፴', '፵', '፶', '፷', '፸', '፹', '፺', '፻', '፼'],
+      'a': ['a', 'à', 'á', 'â', 'ä', 'æ', 'ã', 'å', 'ā'],
+      'e': ['e', 'è', 'é', 'ê', 'ë', 'ē', 'ė', 'ę'],
+      'i': ['i', 'ì', 'í', 'î', 'ï', 'ī', 'į'],
+      'o': ['o', 'ò', 'ó', 'ô', 'ö', 'õ', 'ø', 'ō'],
+      'u': ['u', 'ù', 'ú', 'û', 'ü', 'ū'],
+      'c': ['c', 'ç', 'ć', 'č'],
+      'n': ['n', 'ñ', 'ń'],
+      's': ['s', 'ß', 'ś', 'š']
+    };
+
+    const EN_LEXICON = [
+      'I', 'The', 'Hello', 'Selam', 'How', 'Thank', 'Thanks', 'Please', 'Yes', 'No', 'Good', 'Great', 'Morning',
+      'Afternoon', 'Evening', 'Night', 'Today', 'Tomorrow', 'Yesterday', 'Always', 'Never', 'Maybe', 'Awesome',
+      'About', 'Above', 'Accept', 'Access', 'Account', 'Across', 'Action', 'Active', 'Actually', 'Address',
+      'After', 'Again', 'Against', 'Agree', 'Ahead', 'Almost', 'Alone', 'Along', 'Already', 'Also', 'Although',
+      'Amharic', 'Amazing', 'Amount', 'And', 'Another', 'Answer', 'Any', 'Anyone', 'Anything', 'Anyway',
+      'App', 'Apply', 'Appreciate', 'Approve', 'Are', 'Area', 'Around', 'Arrive', 'Ask', 'Assist', 'Available',
+      'Away', 'Awesome', 'Baby', 'Back', 'Bad', 'Balance', 'Bank', 'Based', 'Beautiful', 'Because', 'Become',
+      'Before', 'Begin', 'Behind', 'Believe', 'Below', 'Best', 'Better', 'Between', 'Beyond', 'Big', 'Bless',
+      'Blessings', 'Book', 'Both', 'Break', 'Bring', 'Brother', 'Build', 'Business', 'Busy', 'But', 'Buy',
+      'Call', 'Calm', 'Came', 'Can', 'Cancel', 'Care', 'Careful', 'Carry', 'Case', 'Catch', 'Cause', 'Center',
+      'Certain', 'Chance', 'Change', 'Check', 'Child', 'Children', 'Choice', 'Choose', 'Church', 'City', 'Class',
+      'Clean', 'Clear', 'Close', 'Coffee', 'Collect', 'College', 'Color', 'Come', 'Coming', 'Common', 'Company',
+      'Complete', 'Confirm', 'Connect', 'Contact', 'Continue', 'Control', 'Cool', 'Copy', 'Correct', 'Cost',
+      'Could', 'Country', 'Course', 'Cover', 'Create', 'Credit', 'Current', 'Customer', 'Daily', 'Data', 'Date',
+      'Day', 'Deal', 'Decide', 'Deliver', 'Delivery', 'Design', 'Detail', 'Develop', 'Different', 'Difficult',
+      'Dinner', 'Direct', 'Discuss', 'Document', 'Done', 'Door', 'Double', 'Down', 'Download', 'Dream', 'Drive',
+      'During', 'Each', 'Early', 'Easy', 'Eat', 'Education', 'Email', 'End', 'Enjoy', 'Enough', 'Enter',
+      'Ethiopia', 'Ethiopian', 'Addis', 'Ababa', 'Adama', 'Hawassa', 'Bale', 'Robe', 'Gondar', 'Bahir', 'Dar',
+      'Mekelle', 'Dire', 'Dawa', 'Jimma', 'Harar', 'Lalibela', 'Axum', 'Injera', 'Buna', 'Habesha',
+      'Even', 'Every', 'Everyone', 'Everything', 'Exact', 'Exactly', 'Example', 'Excited', 'Excuse', 'Expect',
+      'Experience', 'Explain', 'Extra', 'Face', 'Fact', 'Family', 'Far', 'Fast', 'Father', 'Feel', 'Feeling',
+      'Fidel', 'FidelByte', 'File', 'Final', 'Finally', 'Find', 'Fine', 'Finish', 'First', 'Follow', 'Food',
+      'For', 'Forget', 'Form', 'Forward', 'Found', 'Free', 'Friday', 'Friend', 'Friends', 'From', 'Front', 'Full',
+      'Fun', 'Future', 'Game', 'General', 'Get', 'Getting', 'Gift', 'Girl', 'Give', 'Glad', 'Go', 'God',
+      'Going', 'Gone', 'Goodbye', 'Government', 'Group', 'Grow', 'Guess', 'Guide', 'Guy', 'Hand', 'Handle',
+      'Happen', 'Happy', 'Hard', 'Have', 'Having', 'Head', 'Health', 'Hear', 'Heart', 'Hello', 'Help', 'Helpful',
+      'Here', 'High', 'History', 'Hold', 'Holiday', 'Home', 'Honest', 'Hope', 'Hopefully', 'Hospital', 'Hot',
+      'Hotel', 'Hour', 'House', 'However', 'Huge', 'Human', 'Hurry', 'Idea', 'Image', 'Important', 'Include',
+      'Indeed', 'Info', 'Information', 'Inside', 'Install', 'Instead', 'Interest', 'Internet', 'Into', 'Invite',
+      'Issue', 'Item', 'Job', 'Join', 'Journey', 'Just', 'Keep', 'Keyboard', 'Kind', 'Know', 'Knowledge',
+      'Language', 'Large', 'Last', 'Late', 'Later', 'Laugh', 'Learn', 'Leave', 'Left', 'Less', 'Let', 'Letter',
+      'Level', 'Life', 'Light', 'Like', 'Line', 'Link', 'List', 'Listen', 'Little', 'Live', 'Local', 'Location',
+      'Long', 'Look', 'Looking', 'Lost', 'Lot', 'Love', 'Lovely', 'Luck', 'Lunch', 'Made', 'Main', 'Make',
+      'Making', 'Man', 'Manage', 'Many', 'Market', 'Matter', 'Mean', 'Meaning', 'Meet', 'Meeting', 'Member',
+      'Message', 'Middle', 'Might', 'Mind', 'Minute', 'Miss', 'Missing', 'Mobile', 'Moment', 'Monday', 'Money',
+      'Month', 'More', 'Most', 'Mother', 'Move', 'Movie', 'Much', 'Music', 'Must', 'Name', 'Near', 'Need',
+      'Network', 'New', 'News', 'Next', 'Nice', 'Nobody', 'Normal', 'Note', 'Nothing', 'Notice', 'Now', 'Number',
+      'Offer', 'Office', 'Often', 'Okay', 'Once', 'Online', 'Only', 'Open', 'Option', 'Order', 'Other', 'Others',
+      'Our', 'Out', 'Outside', 'Over', 'Own', 'Page', 'Paid', 'Paper', 'Parent', 'Part', 'Party', 'Pass', 'Past',
+      'Pay', 'Payment', 'Peace', 'People', 'Perfect', 'Perhaps', 'Person', 'Personal', 'Phone', 'Photo', 'Pick',
+      'Picture', 'Place', 'Plan', 'Play', 'Please', 'Point', 'Possible', 'Post', 'Power', 'Pray', 'Prepare',
+      'Present', 'Pretty', 'Price', 'Print', 'Private', 'Problem', 'Process', 'Product', 'Project', 'Promise',
+      'Protect', 'Proud', 'Provide', 'Public', 'Quick', 'Quickly', 'Quiet', 'Quite', 'Rain', 'Reach', 'Read',
+      'Ready', 'Real', 'Really', 'Reason', 'Receive', 'Recent', 'Record', 'Remember', 'Reply', 'Report', 'Request',
+      'Rest', 'Result', 'Return', 'Review', 'Right', 'Road', 'Room', 'Safe', 'Said', 'Same', 'Saturday', 'Save',
+      'Say', 'Saying', 'Schedule', 'School', 'Screen', 'Search', 'Second', 'See', 'Seeing', 'Send', 'Sending',
+      'Sent', 'Serious', 'Service', 'Set', 'Share', 'Short', 'Should', 'Show', 'Side', 'Sign', 'Simple', 'Since',
+      'Sister', 'Sit', 'Situation', 'Sleep', 'Small', 'Smart', 'Smile', 'Some', 'Someone', 'Something', 'Soon',
+      'Sorry', 'Sound', 'Space', 'Speak', 'Special', 'Start', 'State', 'Stay', 'Step', 'Still', 'Stop', 'Store',
+      'Story', 'Street', 'Strong', 'Student', 'Study', 'Stuff', 'Success', 'Sunday', 'Support', 'Sure', 'System',
+      'Take', 'Taking', 'Talk', 'Talking', 'Team', 'Tell', 'Thank', 'Thanks', 'That', 'Their', 'Them', 'Then',
+      'There', 'These', 'They', 'Thing', 'Things', 'Think', 'Thinking', 'This', 'Those', 'Thought', 'Thursday',
+      'Time', 'Together', 'Told', 'Tomorrow', 'Tonight', 'Took', 'Top', 'Total', 'Touch', 'Town', 'Travel',
+      'True', 'Trust', 'Try', 'Trying', 'Tuesday', 'Turn', 'Type', 'Typing', 'Under', 'Understand', 'Until',
+      'Update', 'Upload', 'Use', 'Useful', 'User', 'Using', 'Usually', 'Value', 'Very', 'Video', 'Visit', 'Voice',
+      'Wait', 'Waiting', 'Walk', 'Want', 'Watch', 'Water', 'Way', 'Weather', 'Wednesday', 'Week', 'Weekend',
+      'Welcome', 'Well', 'What', 'When', 'Where', 'Whether', 'Which', 'While', 'Who', 'Whole', 'Why', 'Will',
+      'Wish', 'With', 'Within', 'Without', 'Woman', 'Wonderful', 'Word', 'Words', 'Work', 'Working', 'World',
+      'Worry', 'Would', 'Write', 'Writing', 'Wrong', 'Year', 'Yesterday', 'You', 'Young', 'Your', 'Yourself'
+    ];
+
+    const EN_BIGRAMS = {
+      'i': ['am', 'will', 'have', 'think', 'need', 'want', 'love', 'can', 'hope', 'just'],
+      'hello': ['how', 'there', 'friend', 'everyone', 'team', 'again'],
+      'selam': ['how', 'bro', 'sister', 'my', 'friend', 'everyone'],
+      'how': ['are', 'is', 'do', 'can', 'much', 'many', 'about', 'was'],
+      'are': ['you', 'we', 'they', 'there', 'things'],
+      'thank': ['you', 'you so much', 'goodness', 'God'],
+      'thanks': ['for', 'a lot', 'again', 'so much', 'bro'],
+      'good': ['morning', 'afternoon', 'evening', 'night', 'luck', 'job', 'idea', 'news'],
+      'please': ['send', 'let', 'check', 'help', 'call', 'share', 'confirm', 'wait'],
+      'can': ['you', 'we', 'i', 'help'],
+      'what': ['is', 'are', 'do', 'time', 'about', 'happened'],
+      'see': ['you', 'you soon', 'you later', 'that', 'what'],
+      'addis': ['ababa'],
+      'bale': ['robe'],
+      'bahir': ['dar'],
+      'dire': ['dawa'],
+      'let': ['me', 'us', 'me know'],
+      'have': ['a', 'a great', 'a nice', 'a safe', 'you'],
+      'on': ['my', 'my way', 'time', 'the'],
+      'no': ['problem', 'worries', 'way']
+    };
+
+    const AM_LEXICON = [
+      'ሰላም', 'ሰላምታ', 'እንዴት', 'እንደምን', 'አመሰግናለሁ', 'እሺ', 'መልካም', 'ኢትዮጵያ', 'ኢትዮጵያዊ',
+      'አዲስ', 'አበባ', 'አዳማ', 'ሀዋሳ', 'ባሌ', 'ሮቤ', 'ጎንደር', 'ባህር', 'ዳር', 'መቀሌ', 'ድሬዳዋ', 'ጅማ', 'ሀረር', 'ላሊበላ', 'አክሱም',
+      'ነኝ', 'ነህ', 'ነሽ', 'ናችሁ', 'ነው', 'ናት', 'ናቸው', 'ነበር', 'ነበረች', 'ነበሩ', 'ይሆናል', 'አለ', 'አለች', 'አሉ', 'የለም', 'የለውም',
+      'እኔ', 'አንተ', 'አንቺ', 'እሱ', 'እሷ', 'እኛ', 'እናንተ', 'እነሱ', 'የእኔ', 'የአንተ', 'የአንቺ', 'የእሱ', 'የእሷ', 'የእኛ',
+      'እባክህ', 'እባክሽ', 'እባካችሁ', 'እግዚአብሔር', 'ይመስገን', 'ይስጥልኝ', 'ይስጥህ', 'ይስጥሽ', 'ይባርክህ', 'ይባርክሽ',
+      'አዎ', 'አይ', 'ይቅርታ', 'እንኳን', 'ደስ', 'አለህ', 'አለሽ', 'አላችሁ', 'አደረሳችሁ', 'መጣህ', 'መጣሽ', 'መጣችሁ',
+      'ምን', 'ማን', 'መቼ', 'የት', 'ለምን', 'ስንት', 'የቱ', 'የትኛው', 'እንዴት',
+      'ዛሬ', 'ነገ', 'ትላንት', 'ከነገ', 'ወዲያ', 'አሁን', 'ሁልጊዜ', 'ዘወትር', 'ቶሎ', 'ቀስ', 'በቅርቡ', 'በኋላ', 'በፊት',
+      'በጣም', 'ትንሽ', 'ጥቂት', 'ብዙ', 'ሁሉም', 'ሌላ', 'አንድ', 'ሁለት', 'ሶስት', 'አራት', 'አምስት', 'ስድስት', 'ሰባት', 'ስምንት', 'ዘጠኝ', 'አስር',
+      'ቤት', 'ሥራ', 'ስራ', 'ትምህርት', 'ትምህርት ቤት', 'ሀገር', 'ከተማ', 'መንገድ', 'ሰው', 'ሰዎች', 'ጓደኛ', 'ጓደኞቼ', 'ቤተሰብ',
+      'እናት', 'አባት', 'ወንድም', 'እህት', 'ልጅ', 'ልጆች', 'ባል', 'ሚስት', 'አያት', 'ዘመድ',
+      'ፍቅር', 'ተስፋ', 'ሰላም', 'ጤና', 'ደህና', 'ዋልክ', 'ዋልሽ', 'ዋላችሁ', 'አደርክ', 'አደርሽ', 'አደራችሁ',
+      'ጠዋት', 'ቀን', 'ከሰዓት', 'ምሽት', 'ሌሊት', 'ዕለት', 'ሳምንት', 'ወር', 'ዓመት', 'በዓል', 'ጉዞ', 'ዕድል',
+      'ቡና', 'እንጀራ', 'ውሃ', 'ምግብ', 'ሻይ', 'ወተት', 'ዳቦ', 'ፍራፍሬ', 'ስጋ', 'ሽሮ', 'ዶሮ',
+      'መኪና', 'ስልክ', 'ቁጥር', 'መልእክት', 'መልዕክት', 'ጽሑፍ', 'ፊደል', 'ቋንቋ', 'አማርኛ', 'ግዕዝ', 'እንግሊዝኛ', 'ኦሮምኛ', 'ትግርኛ',
+      'መጣሁ', 'ሄድኩ', 'ሰራሁ', 'አየሁ', 'ሰማሁ', 'ጻፍኩ', 'ላክሁ', 'ደወልኩ', 'ገባሁ', 'ወጣሁ', 'ተመለስኩ',
+      'ላክልኝ', 'ላኪልኝ', 'ንገረኝ', 'ንገሪኝ', 'ደውልልኝ', 'ደውይልኝ', 'ጠብቀኝ', 'ጠብቂኝ', 'ተባበረኝ', 'ተባበሪኝ',
+      'ችግር', 'ጥያቄ', 'መልስ', 'እውነት', 'ውሸት', 'ምክንያት', 'ውጤት', 'ዓላማ', 'ዕቅድ', 'ፕሮጀክት',
+      'ቆንጆ', 'ጥሩ', 'መጥፎ', 'ታላቅ', 'ትልቅ', 'አዲስ', 'አሮጌ', 'ቀላል', 'ከባድ', 'ፈጣን', 'ዘገምተኛ', 'ግልጽ', 'አስፈላጊ',
+      'ጸሎት', 'በረከት', 'ሐሳብ', 'ሀሳብ', 'ሐኪም', 'ሆስፒታል', 'ሕዝብ', 'ህዝብ', 'ፀሐይ', 'ዝናብ', 'ብርድ', 'ሙቀት',
+      'ዓለም', 'አለም', 'ሰዓት', 'ገንዘብ', 'ብር', 'ዋጋ', 'ገበያ', 'ሱቅ', 'ባንክ', 'ሂሳብ', 'ክፍያ',
+      'ዘመን', 'ዜና', 'ዠመረ', 'ጊዜ', 'ጉዳይ', 'ጨዋታ', 'ሙዚቃ', 'ፊልም', 'መጽሐፍ', 'ፎቶ', 'ቪዲዮ',
+      'ፈጣሪ', 'ፐርሰንት', 'ጰንጠቆስጤ', 'እንደገና', 'እንዲሁም', 'ስለዚህ', 'ነገር ግን', 'ምክንያቱም', 'ቢሆንም', 'በተጨማሪ'
+    ];
+
+    const AM_BIGRAMS = {
+      'ሰላም': ['ነህ', 'ነሽ', 'ናችሁ', 'እንዴት', 'ለሁላችሁም', 'ይሁን', 'ነው'],
+      'እንዴት': ['ነህ', 'ነሽ', 'ናችሁ', 'ዋልክ', 'ዋልሽ', 'ዋላችሁ', 'አደርክ', 'አደርሽ', 'አደራችሁ'],
+      'እንደምን': ['አደርክ', 'አደርሽ', 'ዋልክ', 'ዋልሽ', 'ናችሁ', 'ሰነበታችሁ'],
+      'ደህና': ['ነኝ', 'ዋል', 'ዋይ', 'እደር', 'እደሪ', 'ሁን', 'ሁኚ'],
+      'ጤና': ['ይስጥልኝ', 'ይስጥህ', 'ይስጥሽ', 'ይስጠን'],
+      'እግዚአብሔር': ['ይመስገን', 'ይስጥልኝ', 'ይባርክህ', 'ይባርክሽ', 'ይርዳን'],
+      'መልካም': ['ቀን', 'ምሽት', 'ሌሊት', 'ዕለት', 'እድል', 'በዓል', 'ስራ', 'ጉዞ', 'አዲስ ዓመት'],
+      'እንኳን': ['ደስ አለህ', 'ደስ አለሽ', 'ደስ አላችሁ', 'በሰላም መጣህ', 'በሰላም መጣሽ', 'አደረሳችሁ'],
+      'ደስ': ['አለህ', 'አለሽ', 'አላችሁ', 'ይላል', 'ብሎኛል'],
+      'ችግር': ['የለም', 'የለውም', 'አይደለም', 'ካለ'],
+      'አዲስ': ['አበባ', 'ነገር', 'ዓመት', 'ዜና', 'ሀሳብ', 'ስራ'],
+      'ባሌ': ['ሮቤ'],
+      'ባህር': ['ዳር'],
+      'ድሬ': ['ዳዋ'],
+      'በጣም': ['አመሰግናለሁ', 'ጥሩ', 'ቆንጆ', 'ደስ ይላል', 'ትልቅ', 'አሪፍ'],
+      'እባክህ': ['ንገረኝ', 'ላክልኝ', 'ተባበረኝ', 'ጠብቀኝ', 'ደውልልኝ'],
+      'እባክሽ': ['ንገሪኝ', 'ላኪልኝ', 'ተባበሪኝ', 'ጠብቂኝ', 'ደውይልኝ'],
+      'እባካችሁ': ['ንገሩኝ', 'ላኩልኝ', 'ተባበሩኝ'],
+      'ምን': ['አዲስ', 'ሆነ', 'ታስባለህ', 'ታስቢያለሽ', 'ነው', 'ችግር አለ'],
+      'የት': ['ነህ', 'ነሽ', 'ሄድክ', 'ሄድሽ', 'አለ', 'እንገናኝ']
+    };
+
+    const EN_PREDICTIONS = {
+      '': ['I', 'The', 'Hello', 'Selam', 'How', 'Thank', 'Please', 'Yes'],
+      'h': ['Hello', 'How', 'Have', 'Here', 'Help', 'Hope'],
+      'he': ['Hello', 'Here', 'Help', 'Hey', 'Her'],
+      's': ['Selam', 'Send', 'Sure', 'See', 'So', 'She'],
+      't': ['Thank', 'The', 'This', 'That', 'Time', 'Today'],
+      'a': ['Amharic', 'And', 'Are', 'About', 'All', 'Always'],
+      'f': ['FidelByte', 'For', 'From', 'Fine', 'Friend'],
+      'g': ['Good', 'Great', 'Go', 'Get', 'Give']
+    };
+
+    const AM_PREDICTIONS = {
+      '': ['ሰላም', 'እንዴት', 'አመሰግናለሁ', 'እሺ', 'መልካም', 'ኢትዮጵያ', 'አዲስ', 'አበባ'],
+      'ሰ': ['ሰላም', 'ሰው', 'ሰዓት', 'ሰኞ', 'ሰማይ', 'ሰራ'],
+      'እ': ['እንዴት', 'እሺ', 'እኔ', 'እና', 'እባክህ', 'እባክሽ', 'እግዚአብሔር'],
+      'አ': ['አመሰግናለሁ', 'አዎ', 'አዲስ', 'አበባ', 'አሁን', 'አንተ', 'አንቺ'],
+      'መ': ['መልካም', 'መቼ', 'መጣ', 'መንገድ', 'መጽሐፍ'],
+      'ኢ': ['ኢትዮጵያ', 'ኢትዮጵያዊ', 'ኢንተርኔት'],
+      'ሀ': ['ሀገር', 'ሀሳብ', 'ሀብት'],
+      'ሐ': ['ሐሳብ', 'ሐኪም', 'ሐሙስ'],
+      'በ': ['በጣም', 'በቃ', 'በር', 'በዓል']
+    };
+
+    function generateAllWorldFlags() {
+      const isoCodes = [
+        'ET','ER','DJ','SO','KE','SD','SS','UG','TZ','RW','BI','EG','LY','TN','DZ','MA',
+        'NG','GH','CI','SN','ML','BF','NE','TD','CM','CF','GQ','GA','CG','CD','AO','ZM',
+        'ZW','MW','MZ','BW','NA','ZA','SZ','LS','MG','MU','SC','KM','CV','ST','GW','GN',
+        'SL','LR','TG','BJ','MR','GM',
+        'US','CA','MX','BR','AR','CL','CO','PE','VE','EC','BO','PY','UY','GY','SR','GF',
+        'PA','CR','NI','HN','SV','GT','BZ','CU','JM','HT','DO','PR','BS','BB','TT','LC',
+        'VC','GD','AG','DM','KN',
+        'GB','IE','FR','DE','IT','ES','PT','NL','BE','LU','CH','AT','SE','NO','FI','DK',
+        'IS','PL','CZ','SK','HU','RO','BG','GR','HR','SI','BA','RS','ME','MK','AL','XK',
+        'UA','BY','MD','LT','LV','EE','RU','GE','AM','AZ','TR','CY','MT','MC','SM','VA',
+        'AD','LI',
+        'SA','AE','QA','KW','BH','OM','YE','JO','LB','SY','IQ','IR','IL','PS',
+        'IN','PK','BD','LK','NP','BT','MV','AF','KZ','UZ','TM','TJ','KG','MN',
+        'CN','JP','KR','KP','TW','HK','MO','VN','TH','MY','SG','ID','PH','MM','KH','LA','BN','TL',
+        'AU','NZ','PG','FJ','SB','VU','NC','PF','WS','TO','KI','FM','MH','PW','NR','TV'
+      ];
+      const regionNames = typeof Intl !== 'undefined' && Intl.DisplayNames
+        ? new Intl.DisplayNames(['en'], { type: 'region' })
+        : null;
+      return isoCodes.map(code => {
+        const flag = String.fromCodePoint(...[...code].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+        let name = code;
+        try { if (regionNames) name = regionNames.of(code) || code; } catch (e) {}
+        return { e: flag, k: `flag ${code.toLowerCase()} ${name.toLowerCase()}` };
+      });
+    }
+
+    const EMOJI_CATEGORIES = [
+      { id: 'recent', icon: '🕒', label: 'Recent' },
+      { id: 'smileys', icon: '😀', label: 'Smileys & Emotion' },
+      { id: 'people', icon: '👋', label: 'People & Body' },
+      { id: 'nature', icon: '🌿', label: 'Animals & Nature' },
+      { id: 'food', icon: '☕', label: 'Food & Drink' },
+      { id: 'travel', icon: '✈️', label: 'Travel & Places' },
+      { id: 'activities', icon: '⚽', label: 'Activities' },
+      { id: 'objects', icon: '💡', label: 'Objects' },
+      { id: 'symbols', icon: '❤️', label: 'Symbols' },
+      { id: 'flags', icon: '🏁', label: 'All Flags' }
+    ];
+
+    const EMOJI_DATA = {
+      smileys: [
+        { e: '💀', k: 'skull dead skeleton' }, { e: '🥹', k: 'watery eye holding back tears emotional' }, { e: '🫠', k: 'melting face heat dissolve' },
+        { e: '😀', k: 'grinning happy smile' }, { e: '😃', k: 'grinning big eyes' }, { e: '😄', k: 'grinning smiling eyes' },
+        { e: '😁', k: 'beaming grin' }, { e: '😆', k: 'laughing squint' }, { e: '😅', k: 'sweat smile relief' },
+        { e: '🤣', k: 'rofl rolling laughing' }, { e: '😂', k: 'joy tears laughing' }, { e: '🙂', k: 'slightly smiling' },
+        { e: '🙃', k: 'upside down' }, { e: '😉', k: 'wink' }, { e: '😊', k: 'blush happy' },
+        { e: '😇', k: 'angel halo' }, { e: '🥰', k: 'smiling hearts love' }, { e: '😍', k: 'heart eyes love' },
+        { e: '🤩', k: 'star struck excited' }, { e: '😘', k: 'kiss heart' }, { e: '🥲', k: 'smiling tear' },
+        { e: '😋', k: 'yum delicious' }, { e: '😛', k: 'tongue' }, { e: '😜', k: 'wink tongue' },
+        { e: '🤪', k: 'zany crazy' }, { e: '😝', k: 'squint tongue' }, { e: '🤑', k: 'money mouth' },
+        { e: '🤗', k: 'hugging hands' }, { e: '🤭', k: 'hand over mouth giggle' }, { e: '🫢', k: 'open eyes hand over mouth' },
+        { e: '🫣', k: 'peeking eye' }, { e: '🤫', k: 'shushing quiet' }, { e: '🤔', k: 'thinking hmm' },
+        { e: '🫡', k: 'saluting respect' }, { e: '🤐', k: 'zipper mouth' }, { e: '🤨', k: 'raised eyebrow skeptical' },
+        { e: '😐', k: 'neutral' }, { e: '😑', k: 'expressionless' }, { e: '😶', k: 'no mouth' },
+        { e: '🫥', k: 'dotted line invisible' }, { e: '😏', k: 'smirk' }, { e: '😒', k: 'unamused' },
+        { e: '🙄', k: 'eye roll' }, { e: '😬', k: 'grimacing awkward' }, { e: '😮‍💨', k: 'exhaling sigh' },
+        { e: '🤥', k: 'lying pinocchio' }, { e: '😌', k: 'relieved calm' }, { e: '😔', k: 'pensive sad' },
+        { e: '😪', k: 'sleepy' }, { e: '🤤', k: 'drooling' }, { e: '😴', k: 'sleeping zzz' },
+        { e: '😷', k: 'mask sick' }, { e: '🤒', k: 'thermometer fever' }, { e: '🤕', k: 'head bandage' },
+        { e: '🤢', k: 'nauseated' }, { e: '🤮', k: 'vomiting' }, { e: '🤧', k: 'sneezing' },
+        { e: '🥵', k: 'hot sweating' }, { e: '🥶', k: 'cold freezing' }, { e: '🥴', k: 'woozy dizzy' },
+        { e: '😵', k: 'knocked out dizzy' }, { e: '🤯', k: 'exploding head mind blown' }, { e: '🤠', k: 'cowboy' },
+        { e: '🥳', k: 'partying celebration' }, { e: '🥸', k: 'disguised glasses' }, { e: '😎', k: 'sunglasses cool' },
+        { e: '🤓', k: 'nerd glasses' }, { e: '🧐', k: 'monocle' }, { e: '😕', k: 'confused' },
+        { e: '🫤', k: 'diagonal mouth' }, { e: '😟', k: 'worried' }, { e: '🙁', k: 'slightly frowning' },
+        { e: '☹️', k: 'frowning' }, { e: '😮', k: 'open mouth' }, { e: '😯', k: 'hushed' },
+        { e: '😲', k: 'astonished' }, { e: '😳', k: 'flushed' }, { e: '🥺', k: 'pleading puppy eyes' },
+        { e: '😦', k: 'frowning open mouth' }, { e: '😧', k: 'anguished' }, { e: '😨', k: 'fearful' },
+        { e: '😰', k: 'anxious sweat' }, { e: '😥', k: 'sad relieved' }, { e: '😢', k: 'crying tear' },
+        { e: '😭', k: 'loudly crying sobbing' }, { e: '😱', k: 'screaming fear' }, { e: '😖', k: 'confounded' },
+        { e: '😣', k: 'persevering' }, { e: '😞', k: 'disappointed' }, { e: '😓', k: 'downcast sweat' },
+        { e: '😩', k: 'weary' }, { e: '😫', k: 'tired' }, { e: '🥱', k: 'yawning' },
+        { e: '😤', k: 'steam nose triumph' }, { e: '😡', k: 'enraged angry' }, { e: '😠', k: 'angry' },
+        { e: '🤬', k: 'cursing symbols' }, { e: '😈', k: 'smiling devil' }, { e: '👿', k: 'angry devil' },
+        { e: '☠️', k: 'skull crossbones' }, { e: '💩', k: 'poop' }, { e: '🤡', k: 'clown' },
+        { e: '👻', k: 'ghost' }, { e: '👽', k: 'alien' }, { e: '👾', k: 'space invader' }, { e: '🤖', k: 'robot' }
+      ],
+      people: [
+        { e: '👋', k: 'wave hello' }, { e: '🤚', k: 'raised back hand' }, { e: '🖐️', k: 'hand fingers splayed' },
+        { e: '✋', k: 'raised hand stop' }, { e: '🖖', k: 'vulcan salute' }, { e: '🫱', k: 'rightwards hand' },
+        { e: '🫲', k: 'leftwards hand' }, { e: '🫳', k: 'palm down' }, { e: '🫴', k: 'palm up' },
+        { e: '👌', k: 'ok hand' }, { e: '🤌', k: 'pinched fingers' }, { e: '🤏', k: 'pinching hand' },
+        { e: '✌️', k: 'victory peace' }, { e: '🤞', k: 'crossed fingers luck' }, { e: '🫰', k: 'finger heart snap' },
+        { e: '🤟', k: 'love you gesture' }, { e: '🤘', k: 'sign of horns rock' }, { e: '🤙', k: 'call me shaka' },
+        { e: '👈', k: 'point left' }, { e: '👉', k: 'point right' }, { e: '👆', k: 'point up' },
+        { e: '🖕', k: 'middle finger' }, { e: '👇', k: 'point down' }, { e: '☝️', k: 'index pointing up' },
+        { e: '🫵', k: 'point at viewer you' }, { e: '👍', k: 'thumbs up like yes' }, { e: '👎', k: 'thumbs down' },
+        { e: '✊', k: 'raised fist' }, { e: '👊', k: 'fist bump' }, { e: '🤛', k: 'left fist' },
+        { e: '🤜', k: 'right fist' }, { e: '👏', k: 'clapping applause' }, { e: '🙌', k: 'raising hands hooray' },
+        { e: '🫶', k: 'heart hands love' }, { e: '👐', k: 'open hands' }, { e: '🤲', k: 'palms up together' },
+        { e: '🤝', k: 'handshake deal' }, { e: '🙏', k: 'folded hands pray thank you' }, { e: '✍️', k: 'writing hand' },
+        { e: '💅', k: 'nail polish' }, { e: '🤳', k: 'selfie' }, { e: '💪', k: 'flexed biceps strong' },
+        { e: '🧠', k: 'brain smart' }, { e: '👀', k: 'eyes looking' }, { e: '👁️', k: 'eye' },
+        { e: '👶', k: 'baby' }, { e: '🧒', k: 'child' }, { e: '👦', k: 'boy' }, { e: '👧', k: 'girl' },
+        { e: '🧑', k: 'person' }, { e: '👨', k: 'man' }, { e: '👩', k: 'woman' },
+        { e: '🧓', k: 'older person' }, { e: '👴', k: 'old man' }, { e: '👵', k: 'old woman' },
+        { e: '👨‍💻', k: 'man technologist developer' }, { e: '👩‍💻', k: 'woman technologist developer' },
+        { e: '💃', k: 'woman dancing' }, { e: '🕺', k: 'man dancing' }, { e: '🏃', k: 'running' }
+      ],
+      nature: [
+        { e: '🦁', k: 'lion ethiopia' }, { e: '🐶', k: 'dog' }, { e: '🐱', k: 'cat' }, { e: '🐭', k: 'mouse' },
+        { e: '🐹', k: 'hamster' }, { e: '🐰', k: 'rabbit' }, { e: '🦊', k: 'fox' }, { e: '🐻', k: 'bear' },
+        { e: '🐼', k: 'panda' }, { e: '🐨', k: 'koala' }, { e: '🐯', k: 'tiger' }, { e: '🐮', k: 'cow' },
+        { e: '🐷', k: 'pig' }, { e: '🐸', k: 'frog' }, { e: '🐵', k: 'monkey' }, { e: '🐔', k: 'chicken' },
+        { e: '🐧', k: 'penguin' }, { e: '🐦', k: 'bird' }, { e: '🦅', k: 'eagle' }, { e: '🦉', k: 'owl' },
+        { e: '🐺', k: 'wolf' }, { e: '🐴', k: 'horse' }, { e: '🦄', k: 'unicorn' }, { e: '🐝', k: 'bee' },
+        { e: '🦋', k: 'butterfly' }, { e: '🐢', k: 'turtle' }, { e: '🐍', k: 'snake' }, { e: '🦖', k: 'dinosaur' },
+        { e: '🐙', k: 'octopus' }, { e: '🐬', k: 'dolphin' }, { e: '🐳', k: 'whale' }, { e: '🦈', k: 'shark' },
+        { e: '🐊', k: 'crocodile' }, { e: '🐆', k: 'leopard' }, { e: '🦓', k: 'zebra' }, { e: '🦍', k: 'gorilla' },
+        { e: '🐘', k: 'elephant' }, { e: '🦒', k: 'giraffe' }, { e: '🐪', k: 'camel' },
+        { e: '🌸', k: 'cherry blossom' }, { e: '🌹', k: 'rose flower' }, { e: '🌻', k: 'sunflower' },
+        { e: '🌼', k: 'blossom daisy adey abeba' }, { e: '🌷', k: 'tulip' }, { e: '🌱', k: 'seedling' },
+        { e: '🌲', k: 'evergreen tree' }, { e: '🌳', k: 'deciduous tree' }, { e: '🌴', k: 'palm tree' },
+        { e: '🌵', k: 'cactus' }, { e: '🍀', k: 'four leaf clover' }, { e: '🍁', k: 'maple leaf' },
+        { e: '🌍', k: 'globe earth africa europe' }, { e: '🌙', k: 'crescent moon' }, { e: '⭐', k: 'star' },
+        { e: '🌟', k: 'glowing star' }, { e: '☀️', k: 'sun' }, { e: '🌈', k: 'rainbow' },
+        { e: '☁️', k: 'cloud' }, { e: '🌧️', k: 'rain' }, { e: '⛈️', k: 'thunderstorm' },
+        { e: '⚡', k: 'lightning bolt' }, { e: '❄️', k: 'snowflake' }, { e: '🔥', k: 'fire lit flame' },
+        { e: '💧', k: 'droplet water' }, { e: '🌊', k: 'ocean wave' }
+      ],
+      food: [
+        { e: '☕', k: 'coffee buna hot drink' }, { e: '🫖', k: 'teapot jebena tea' }, { e: '🍯', k: 'honey pot tej' },
+        { e: '🫓', k: 'flatbread injera' }, { e: '🥘', k: 'shallow pan food wat stew' }, { e: '🍲', k: 'pot of food stew' },
+        { e: '🍖', k: 'meat on bone' }, { e: '🍗', k: 'poultry leg chicken doro' }, { e: '🥩', k: 'cut of meat steak' },
+        { e: '🍎', k: 'red apple' }, { e: '🍊', k: 'orange tangerine' }, { e: '🍋', k: 'lemon' },
+        { e: '🍌', k: 'banana' }, { e: '🍉', k: 'watermelon' }, { e: '🍇', k: 'grapes' },
+        { e: '🍓', k: 'strawberry' }, { e: '🥭', k: 'mango' }, { e: '🍍', k: 'pineapple' },
+        { e: '🥑', k: 'avocado' }, { e: '🍅', k: 'tomato' }, { e: '🌶️', k: 'hot pepper berbere' },
+        { e: '🌽', k: 'corn' }, { e: '🥕', k: 'carrot' }, { e: '🥔', k: 'potato' },
+        { e: '🍞', k: 'bread' }, { e: '🥐', k: 'croissant' }, { e: '🧀', k: 'cheese' },
+        { e: '🥚', k: 'egg' }, { e: '🍳', k: 'cooking fried egg' }, { e: '🥞', k: 'pancakes' },
+        { e: '🍔', k: 'hamburger burger' }, { e: '🍟', k: 'french fries' }, { e: '🍕', k: 'pizza' },
+        { e: '🌮', k: 'taco' }, { e: '🌯', k: 'burrito wrap' }, { e: '🥗', k: 'green salad' },
+        { e: '🍝', k: 'spaghetti pasta' }, { e: '🍜', k: 'steaming bowl noodles' }, { e: '🍣', k: 'sushi' },
+        { e: '🍦', k: 'ice cream' }, { e: '🍩', k: 'doughnut' }, { e: '🍪', k: 'cookie' },
+        { e: '🎂', k: 'birthday cake' }, { e: '🍰', k: 'shortcake' }, { e: '🍫', k: 'chocolate bar' },
+        { e: '🍿', k: 'popcorn' }, { e: '🥤', k: 'cup with straw' }, { e: '🧃', k: 'juice box' },
+        { e: '🥛', k: 'glass of milk' }, { e: '🍺', k: 'beer mug' }, { e: '🥂', k: 'clinking glasses cheers' }
+      ],
+      travel: [
+        { e: '✈️', k: 'airplane flight ethiopian airlines' }, { e: '🛫', k: 'airplane departure' }, { e: '🛬', k: 'airplane arrival' },
+        { e: '🚀', k: 'rocket launch' }, { e: '🚗', k: 'car automobile' }, { e: '🚕', k: 'taxi' },
+        { e: '🚌', k: 'bus' }, { e: '🚐', k: 'minibus' }, { e: '🚑', k: 'ambulance' },
+        { e: '🚒', k: 'fire engine' }, { e: '🚓', k: 'police car' }, { e: '🚚', k: 'delivery truck' },
+        { e: '🚜', k: 'tractor' }, { e: '🏍️', k: 'motorcycle' }, { e: '🚲', k: 'bicycle' },
+        { e: '🚂', k: 'locomotive train' }, { e: '🚆', k: 'train' }, { e: '🚢', k: 'ship' },
+        { e: '⛵', k: 'sailboat' }, { e: '🏔️', k: 'snow capped mountain simien' }, { e: '⛰️', k: 'mountain' },
+        { e: '🌋', k: 'volcano erta ale' }, { e: '🏜️', k: 'desert danakil' }, { e: '🏖️', k: 'beach' },
+        { e: '🏙️', k: 'cityscape addis ababa' }, { e: '🏛️', k: 'classical building' }, { e: '⛪', k: 'church lalibela' },
+        { e: '🕌', k: 'mosque harar' }, { e: '🏰', k: 'castle gondar' }, { e: '🏟️', k: 'stadium' },
+        { e: '🏠', k: 'house home' }, { e: '🏢', k: 'office building' }, { e: '🏥', k: 'hospital' },
+        { e: '🏫', k: 'school' }, { e: '🗺️', k: 'world map' }, { e: '🧭', k: 'compass' }
+      ],
+      activities: [
+        { e: '⚽', k: 'soccer football' }, { e: '🏀', k: 'basketball' }, { e: '🏈', k: 'american football' },
+        { e: '⚾', k: 'baseball' }, { e: '🎾', k: 'tennis' }, { e: '🏐', k: 'volleyball' },
+        { e: '🏉', k: 'rugby' }, { e: '🎱', k: 'pool 8 ball' }, { e: '🏓', k: 'ping pong table tennis' },
+        { e: '🏸', k: 'badminton' }, { e: '🥊', k: 'boxing glove' }, { e: '🥋', k: 'martial arts' },
+        { e: '🏅', k: 'sports medal athletics running' }, { e: '🥇', k: '1st place gold medal' },
+        { e: '🥈', k: '2nd place silver medal' }, { e: '🥉', k: '3rd place bronze medal' },
+        { e: '🏆', k: 'trophy champion' }, { e: '🎖️', k: 'military medal' }, { e: '🎯', k: 'bullseye target' },
+        { e: '🎮', k: 'video game controller' }, { e: '🕹️', k: 'joystick' }, { e: '🎲', k: 'game die dice' },
+        { e: '♟️', k: 'chess pawn' }, { e: '🧩', k: 'puzzle piece' }, { e: '🎨', k: 'artist palette art' },
+        { e: '🎬', k: 'clapper board movie' }, { e: '🎤', k: 'microphone singing' }, { e: '🎧', k: 'headphones music' },
+        { e: '🎼', k: 'musical score' }, { e: '🎹', k: 'musical keyboard piano' }, { e: '🥁', k: 'drum kebero' },
+        { e: '🎷', k: 'saxophone' }, { e: '🎺', k: 'trumpet' }, { e: '🎸', k: 'guitar krar' },
+        { e: '🎻', k: 'violin masinko' }, { e: '🎉', k: 'party popper celebration' }, { e: '🎊', k: 'confetti ball' },
+        { e: '🎈', k: 'balloon' }, { e: '🎁', k: 'wrapped gift present' }
+      ],
+      objects: [
+        { e: '📱', k: 'mobile phone smartphone' }, { e: '📲', k: 'mobile phone arrow' }, { e: '💻', k: 'laptop computer' },
+        { e: '🖥️', k: 'desktop computer' }, { e: '⌨️', k: 'keyboard' }, { e: '🖨️', k: 'printer' },
+        { e: '🖱️', k: 'computer mouse' }, { e: '💾', k: 'floppy disk save' }, { e: '💿', k: 'optical disk' },
+        { e: '📷', k: 'camera' }, { e: '📸', k: 'camera flash' }, { e: '📹', k: 'video camera' },
+        { e: '📺', k: 'television tv' }, { e: '📻', k: 'radio' }, { e: '⏰', k: 'alarm clock' },
+        { e: '⌚', k: 'watch' }, { e: '🔋', k: 'battery' }, { e: '🔌', k: 'electric plug' },
+        { e: '💡', k: 'light bulb idea' }, { e: '🔦', k: 'flashlight' }, { e: '🕯️', k: 'candle' },
+        { e: '💸', k: 'money with wings' }, { e: '💵', k: 'dollar banknote birr' }, { e: '💰', k: 'money bag' },
+        { e: '💳', k: 'credit card' }, { e: '💎', k: 'gem stone diamond' }, { e: '⚖️', k: 'balance scale justice' },
+        { e: '🔧', k: 'wrench' }, { e: '🔨', k: 'hammer' }, { e: '⚙️', k: 'gear settings' },
+        { e: '🔒', k: 'locked security' }, { e: '🔓', k: 'unlocked' }, { e: '🔑', k: 'key' },
+        { e: '📦', k: 'package box' }, { e: '✉️', k: 'envelope email' }, { e: '📝', k: 'memo note write' },
+        { e: '📅', k: 'calendar' }, { e: '📊', k: 'bar chart' }, { e: '📈', k: 'chart increasing' },
+        { e: '📚', k: 'books library' }, { e: '📖', k: 'open book' }, { e: '🔖', k: 'bookmark' },
+        { e: '🔗', k: 'link' }, { e: '📎', k: 'paperclip' }, { e: '✂️', k: 'scissors' },
+        { e: '🗑️', k: 'wastebasket trash' }, { e: '🛡️', k: 'shield' }, { e: '👑', k: 'crown' }
+      ],
+      symbols: [
+        { e: '❤️', k: 'red heart love' }, { e: '🧡', k: 'orange heart' }, { e: '💛', k: 'yellow heart' },
+        { e: '💚', k: 'green heart' }, { e: '💙', k: 'blue heart' }, { e: '💜', k: 'purple heart' },
+        { e: '🖤', k: 'black heart' }, { e: '🤍', k: 'white heart' }, { e: '🤎', k: 'brown heart' },
+        { e: '💔', k: 'broken heart' }, { e: '❤️‍🔥', k: 'heart on fire' }, { e: '💕', k: 'two hearts' },
+        { e: '💞', k: 'revolving hearts' }, { e: '💓', k: 'beating heart' }, { e: '💗', k: 'growing heart' },
+        { e: '💖', k: 'sparkling heart' }, { e: '💘', k: 'heart with arrow' }, { e: '💝', k: 'heart with ribbon' },
+        { e: '✨', k: 'sparkles magic' }, { e: '💯', k: 'hundred points 100' }, { e: '💢', k: 'anger symbol' },
+        { e: '💥', k: 'collision boom' }, { e: '💫', k: 'dizzy star' }, { e: '💬', k: 'speech balloon' },
+        { e: '💭', k: 'thought balloon' }, { e: '💤', k: 'zzz sleep' }, { e: '✅', k: 'check mark button' },
+        { e: '☑️', k: 'check box' }, { e: '✔️', k: 'check mark' }, { e: '❌', k: 'cross mark' },
+        { e: '❎', k: 'cross mark button' }, { e: '➕', k: 'plus' }, { e: '➖', k: 'minus' },
+        { e: '➗', k: 'divide' }, { e: '✖️', k: 'multiply' }, { e: '♾️', k: 'infinity' },
+        { e: '‼️', k: 'double exclamation' }, { e: '⁉️', k: 'exclamation question' }, { e: '❓', k: 'question mark' },
+        { e: '❗', k: 'exclamation mark' }, { e: '⚠️', k: 'warning' }, { e: '🚫', k: 'prohibited' },
+        { e: '♻️', k: 'recycling' }, { e: '✳️', k: 'eight spoked asterisk' }, { e: '❇️', k: 'sparkle' },
+        { e: '⭕', k: 'hollow red circle' }, { e: '🔴', k: 'red circle' }, { e: '🟠', k: 'orange circle' },
+        { e: '🟡', k: 'yellow circle' }, { e: '🟢', k: 'green circle' }, { e: '🔵', k: 'blue circle' },
+        { e: '🟣', k: 'purple circle' }, { e: '⚫', k: 'black circle' }, { e: '⚪', k: 'white circle' },
+        { e: '🟤', k: 'brown circle' }, { e: '🔺', k: 'red triangle up' }, { e: '🔻', k: 'red triangle down' },
+        { e: '🔷', k: 'large blue diamond' }, { e: '🔶', k: 'large orange diamond' }, { e: '🎵', k: 'musical note' },
+        { e: '🎶', k: 'musical notes' }, { e: '✝️', k: 'latin cross' }, { e: '☪️', k: 'star and crescent' },
+        { e: '☮️', k: 'peace symbol' }, { e: '☯️', k: 'yin yang' }
+      ],
+      flags: generateAllWorldFlags()
+    };
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    // Self-contained vector matching 16870_2.png (stylized bold ፊ mark on vibrant yellow background)
+    const OFFICIAL_APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%">
+      <defs>
+        <linearGradient id="fb-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFE600"/>
+          <stop offset="55%" stop-color="#FFD400"/>
+          <stop offset="100%" stop-color="#FFC000"/>
+        </linearGradient>
+      </defs>
+      <rect width="1024" height="1024" fill="url(#fb-gold)"/>
+      <path fill="#0D0D0D" fill-rule="evenodd" d="
+        M 642 96
+        C 666 96 682 114 678 138
+        L 642 332
+        C 634 374 598 404 555 404
+        L 462 404
+        C 442 404 426 418 422 438
+        L 416 468
+        L 578 468
+        C 626 468 662 510 654 558
+        L 618 756
+        L 732 756
+        L 744 692
+        C 748 672 766 658 786 658
+        L 864 658
+        C 886 658 902 678 898 700
+        L 878 806
+        C 870 848 834 878 791 878
+        L 318 878
+        C 262 878 220 826 231 771
+        L 304 402
+        C 320 322 390 264 472 264
+        L 552 264
+        C 572 264 588 250 592 230
+        L 612 126
+        C 616 108 628 96 642 96
+        Z
+        M 438 594
+        C 424 594 412 604 409 618
+        L 394 700
+        C 390 718 404 734 422 734
+        L 498 734
+        C 512 734 524 724 527 710
+        L 542 628
+        C 546 610 532 594 514 594
+        Z
+      "/>
+    </svg>`;
+
+    const DEFAULT_STATE = {
+      lang: 'AM',
+      fidelMode: 'GEEZ',
+      layer: 'ALPHA',
+      shift: false,
+      capsLock: false,
+      themeId: 'gboard-dark',
+      fontId: 'noto-sans',
+      sound: true,
+      vibrate: true,
+      popup: true,
+      borders: true,
+      autoCaps: true,
+      doubleSpace: true,
+      autoGo: true,
+      sendGuard: true,
+      showPredictions: true,
+      spaceCursor: true,
+      swipeDelete: true,
+      showSubBadges: true,
+      oneHanded: 'off',
+      keyFontSize: 'md',
+      keyHeight: 'normal',
+      longPressDelay: 340,
+      enterMode: 'AUTO',
+      learnWords: true,
+      learnedWords: {},
+      recentEmojis: ['💀', '🥹', '🫠', '😂', '❤️', '🙏', '🔥', '🇪🇹', '☕', '👍'],
+      clipboard: [
+        'ሰላም! እንዴት ነህ?',
+        'አመሰግናለሁ 🙏',
+        'FidelByte — Ethiopic & English Keyboard'
+      ]
+    };
+
+    let state = { ...DEFAULT_STATE };
+    try {
+      const saved = JSON.parse(localStorage.getItem('fidelbyte_state_v1') || 'null');
+      if (saved && typeof saved === 'object') {
+        state = { ...DEFAULT_STATE, ...saved };
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('fidelbyte_state_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // DOM References
+    const editor = document.getElementById('editor');
+    const kbShell = document.getElementById('kb-shell');
+    const kbBody = document.getElementById('keyboard-body');
+    const kbTypingBar = document.getElementById('kb-typing-bar');
+    const stripPredict = document.getElementById('strip-predict');
+    const predictionList = document.getElementById('prediction-list');
+    const stripFidel = document.getElementById('strip-fidel');
+    const fidelHomophoneGroup = document.getElementById('fidel-homophone-group');
+    const fidelStripHint = document.getElementById('fidel-strip-hint');
+    const fidelOrdersRow = document.getElementById('fidel-orders-row');
+    const keyPopup = document.getElementById('key-popup');
+    const longpressOverlay = document.getElementById('longpress-overlay');
+    const longpressGrid = document.getElementById('longpress-grid');
+    const toastEl = document.getElementById('toast');
+
+    let sendConfirmArmed = false;
+    let sendConfirmTimer = null;
+    let lastSpaceTime = 0;
+    let activeFidelBase = null;
+    let activeFidelFamily = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    // =========================================================================
+    // 3. AUDIO & HAPTICS
+    // =========================================================================
+    let audioCtx = null;
+    function playClickSound(isSpecial = false) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isSpecial ? 520 : 680, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.025);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.026);
+      } catch (e) {}
+    }
+
+    function triggerHaptic(ms = 10) {
+      if (!state.vibrate) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. THEME, FONT & ERGONOMICS APPLICATION
+    // =========================================================================
+    function applyTheme(themeId) {
+      const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
+      state.themeId = theme.id;
+      const root = document.documentElement;
+      Object.entries(theme.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+      saveState();
+    }
+
+    function applyFont(fontId) {
+      const font = ETHIOPIC_FONTS.find(f => f.id === fontId) || ETHIOPIC_FONTS[0];
+      state.fontId = font.id;
+      document.documentElement.style.setProperty('--font-ethiopic', font.css);
+      const badge = document.getElementById('active-font-badge');
+      if (badge) badge.textContent = font.name;
+      saveState();
+    }
+
+    function applyErgonomics() {
+      const heights = { compact: '39px', normal: '45px', tall: '52px' };
+      document.documentElement.style.setProperty('--key-height', heights[state.keyHeight] || '45px');
+      if (state.borders) {
+        kbShell.classList.remove('hide-key-borders');
+      } else {
+        kbShell.classList.add('hide-key-borders');
+      }
+      kbShell.classList.remove('one-handed-left', 'one-handed-right');
+      if (state.oneHanded === 'left') kbShell.classList.add('one-handed-left');
+      if (state.oneHanded === 'right') kbShell.classList.add('one-handed-right');
+
+      if (stripPredict) {
+        stripPredict.style.display = state.showPredictions ? '' : 'none';
+      }
+
+      const switchBtn = document.getElementById('btn-toggle-fidel-mode');
+      if (switchBtn) {
+        switchBtn.classList.toggle('is-sadis', state.fidelMode === 'SADIS');
+      }
+    }
+
+    function resolveEnterMode() {
+      if (state.enterMode !== 'AUTO') return state.enterMode;
+      if (state.autoGo && editor) {
+        const val = editor.value.trim();
+        if (/^(https?:\/\/|www\.)\S+$/i.test(val) || /^[a-z0-9-]+\.(com|et|org|net|io|gov|edu)(\/\S*)?$/i.test(val)) {
+          return 'GO';
+        }
+      }
+      return 'ENTER';
+    }
+
+    function updateEnterModeBadge() {
+      const badge = document.getElementById('btn-cycle-enter-mode');
+      if (!badge) return;
+      const labels = { AUTO: 'Key: ↵ Enter (Auto)', ENTER: 'Key: ↵ Enter', SEND: 'Key: ➤ Send', SEARCH: 'Key: 🔍 Search', GO: 'Key: ➔ Go' };
+      badge.textContent = labels[state.enterMode] || 'Key: ↵ Enter';
+    }
+
+    function renderBrandIcon() {
+      const slot = document.getElementById('brand-icon-slot');
+      if (slot) {
+        slot.classList.add('overflow-hidden', 'relative');
+        slot.innerHTML = OFFICIAL_APP_ICON_SVG;
+      }
+
+      const faviconEl = document.getElementById('dynamic-favicon');
+      if (faviconEl) {
+        faviconEl.type = 'image/svg+xml';
+        faviconEl.href = `data:image/svg+xml;utf8,${encodeURIComponent(OFFICIAL_APP_ICON_SVG)}`;
+      }
+
+      setupPWAInstallAssets();
+    }
+
+    let deferredInstallPrompt = null;
+
+    function setupPWAInstallAssets() {
+      try {
+        // 1. Render PNG data URL on a 512x512 canvas so Android & iOS home-screen icons work natively
+        const img = new Image();
+        const svgBlob = new Blob([OFFICIAL_APP_ICON_SVG], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngDataUrl = canvas.toDataURL('image/png');
+          URL.revokeObjectURL(url);
+
+          const appleIcon = document.getElementById('dynamic-apple-icon');
+          if (appleIcon) appleIcon.href = pngDataUrl;
+
+          const manifestObj = {
+            name: 'FidelByte — Ethiopic & English Keyboard',
+            short_name: 'FidelByte',
+            description: 'Ethiopic & English Gboard-style keyboard with 8-order Fidel and bilingual predictions.',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#121212',
+            theme_color: '#1a1a1a',
+            icons: [
+              { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestEl = document.getElementById('dynamic-manifest');
+          if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+        };
+        img.src = url;
+
+        // 2. Register inline Service Worker when hosted on HTTPS / localhost
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE = 'fidelbyte-v1';
+            self.addEventListener('install', e => {
+              self.skipWaiting();
+              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+            });
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('btn-install-pwa');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-pwa');
+      if (installBtn) installBtn.classList.add('hidden');
+      showToast('FidelByte installed to Home Screen ✓');
+    });
+    // =========================================================================
+    // 5. TEXT INPUT, PREDICTIONS & FIDEL 8-ORDER STRIP
+    // =========================================================================
+    function updateCharCounter() {
+      const counter = document.getElementById('char-counter');
+      if (counter && editor) {
+        counter.textContent = `${editor.value.length} chars`;
+      }
+    }
+
+    const BUILTIN_WORD_SET = new Set([
+      ...AM_LEXICON,
+      ...EN_LEXICON.map(w => w.toLowerCase())
+    ]);
+
+    function learnWordFromContext(rawTextBeforeBoundary) {
+      if (!state.learnWords || !rawTextBeforeBoundary) return;
+      const match = rawTextBeforeBoundary.match(/([^\s.,!?፡።፣፤፥፦፧፨"'()\[\]{}<>@#$%^&*+=\\|/~`0-9፩-፼]+)$/);
+      if (!match) return;
+      const word = match[1].trim();
+      const chars = Array.from(word);
+      if (chars.length < 2 || chars.length > 32) return;
+
+      const isAmharic = /[\u1200-\u137F]/.test(word);
+      const isLatin = /^[A-Za-z][A-Za-z'-]*$/.test(word);
+      if (!isAmharic && !isLatin) return;
+
+      const normalizedKey = isAmharic ? word : word.toLowerCase();
+      if (BUILTIN_WORD_SET.has(normalizedKey)) return;
+
+      if (!state.learnedWords || typeof state.learnedWords !== 'object') {
+        state.learnedWords = {};
+      }
+      const existing = state.learnedWords[normalizedKey];
+      state.learnedWords[normalizedKey] = {
+        word: isAmharic ? word : (existing?.word || word),
+        count: (existing?.count || 0) + 1,
+        lang: isAmharic ? 'AM' : 'EN',
+        updatedAt: Date.now()
+      };
+
+      // Cap learned dictionary at 300 entries, pruning lowest-frequency oldest items
+      const entries = Object.entries(state.learnedWords);
+      if (entries.length > 300) {
+        entries.sort((a, b) => (b[1].count - a[1].count) || (b[1].updatedAt - a[1].updatedAt));
+        state.learnedWords = Object.fromEntries(entries.slice(0, 300));
+      }
+      saveState();
+    }
+
+    function forgetLearnedWord(wordText) {
+      if (!state.learnedWords) return;
+      const isAmharic = /[\u1200-\u137F]/.test(wordText);
+      const key = isAmharic ? wordText : wordText.toLowerCase();
+      if (state.learnedWords[key]) {
+        delete state.learnedWords[key];
+        saveState();
+        updatePredictions();
+        showToast(`Removed "${wordText}" from learned words`);
+      }
+    }
+
+    function getMatchingLearnedWords(prefix, langCode) {
+      if (!state.learnWords || !state.learnedWords) return [];
+      const entries = Object.values(state.learnedWords).filter(item => item && item.lang === langCode);
+      if (!prefix) {
+        return entries
+          .filter(item => item.count >= 2)
+          .sort((a, b) => (b.count - a.count) || (b.updatedAt - a.updatedAt))
+          .map(item => item.word);
+      }
+      if (langCode === 'AM') {
+        return entries
+          .filter(item => item.word.startsWith(prefix) && item.word !== prefix)
+          .sort((a, b) => (b.count - a.count) || (b.updatedAt - a.updatedAt))
+          .map(item => item.word);
+      }
+      const lower = prefix.toLowerCase();
+      return entries
+        .filter(item => item.word.toLowerCase().startsWith(lower) && item.word.toLowerCase() !== lower)
+        .sort((a, b) => (b.count - a.count) || (b.updatedAt - a.updatedAt))
+        .map(item => item.word);
+    }
+
+    function insertText(text, replaceLastChar = false) {
+      if (!editor) return;
+      const start = editor.selectionStart ?? editor.value.length;
+      const end = editor.selectionEnd ?? editor.value.length;
+      const deleteFrom = replaceLastChar && start === end && start > 0 ? start - 1 : start;
+      const before = editor.value.slice(0, deleteFrom);
+      const after = editor.value.slice(end);
+
+      // Learn finished word when typing a word boundary (space, newline, or punctuation)
+      if (/^[\s.,!?፡።፣፤፥፦፧፨]/.test(text)) {
+        learnWordFromContext(before);
+      }
+
+      editor.value = before + text + after;
+      const newPos = deleteFrom + text.length;
+      editor.focus();
+      editor.setSelectionRange(newPos, newPos);
+      updateCharCounter();
+      updatePredictions();
+      if (state.enterMode === 'AUTO') {
+        renderKeyboard();
+      }
+    }
+
+    function handleBackspace() {
+      if (!editor) return;
+      const start = editor.selectionStart ?? editor.value.length;
+      const end = editor.selectionEnd ?? editor.value.length;
+      if (start !== end) {
+        editor.value = editor.value.slice(0, start) + editor.value.slice(end);
+        editor.focus();
+        editor.setSelectionRange(start, start);
+      } else if (start > 0) {
+        const chars = Array.from(editor.value.slice(0, start));
+        chars.pop();
+        const newBefore = chars.join('');
+        editor.value = newBefore + editor.value.slice(end);
+        editor.focus();
+        editor.setSelectionRange(newBefore.length, newBefore.length);
+      }
+      hideFidelOrdersStrip();
+      updateCharCounter();
+      updatePredictions();
+      if (state.enterMode === 'AUTO') {
+        renderKeyboard();
+      }
+    }
+
+    function deletePreviousWord() {
+      if (!editor) return;
+      const start = editor.selectionStart ?? editor.value.length;
+      const end = editor.selectionEnd ?? editor.value.length;
+      if (start !== end) {
+        handleBackspace();
+        return;
+      }
+      const before = editor.value.slice(0, start);
+      const trimmed = before.replace(/\S+\s*$/, '');
+      editor.value = trimmed + editor.value.slice(end);
+      editor.focus();
+      editor.setSelectionRange(trimmed.length, trimmed.length);
+      hideFidelOrdersStrip();
+      updateCharCounter();
+      updatePredictions();
+    }
+
+    function completeWordPrediction(word) {
+      if (!editor) return;
+      const start = editor.selectionStart ?? editor.value.length;
+      const before = editor.value.slice(0, start);
+      const after = editor.value.slice(start);
+      const match = before.match(/([^\s.,!?፡።፣፤፥፦፧፨]+)$/);
+      const prefixLen = match ? match[1].length : 0;
+      const newBefore = before.slice(0, start - prefixLen) + word + ' ';
+      editor.value = newBefore + after;
+      editor.focus();
+      editor.setSelectionRange(newBefore.length, newBefore.length);
+      learnWordFromContext(word);
+      hideFidelOrdersStrip();
+      updateCharCounter();
+      updatePredictions();
+    }
+
+    function getFidelRootFamily(ch) {
+      if (!ch) return null;
+      const geez = SADIS_TO_GEEZ_MAP[ch] || ch;
+      if (FIDEL_FORMS[geez]) return geez;
+      for (const [root, forms] of Object.entries(FIDEL_FORMS)) {
+        if (forms.includes(ch)) return root;
+      }
+      return null;
+    }
+
+    function updatePredictions() {
+      if (!predictionList || !editor) return;
+      const pos = editor.selectionStart ?? editor.value.length;
+      const before = editor.value.slice(0, pos);
+      const endsWithSpace = /\s$/.test(before);
+      const tokens = before.trim().split(/[\s.,!?፡።፣፤፥፦፧፨]+/).filter(Boolean);
+      const lastToken = tokens[tokens.length - 1] || '';
+
+      let suggestions = [];
+      const isAmharic = state.lang === 'AM' || /[\u1200-\u137F]/.test(lastToken);
+
+      if (isAmharic) {
+        const learnedMatches = getMatchingLearnedWords(endsWithSpace ? '' : lastToken, 'AM');
+        if (!lastToken) {
+          suggestions = [...new Set([...learnedMatches, ...AM_PREDICTIONS['']])];
+        } else if (endsWithSpace) {
+          suggestions = AM_BIGRAMS[lastToken] || [...new Set([...learnedMatches, ...AM_PREDICTIONS['']])];
+        } else {
+          const exactMatches = AM_LEXICON.filter(w => w.startsWith(lastToken) && w !== lastToken);
+          const presetMatches = AM_PREDICTIONS[lastToken] || [];
+          const rootTarget = getFidelRootFamily(lastToken[0]);
+          const familyMatches = rootTarget
+            ? AM_LEXICON.filter(w => getFidelRootFamily(w[0]) === rootTarget && w !== lastToken)
+            : [];
+          suggestions = [...new Set([...learnedMatches, ...presetMatches, ...exactMatches, ...familyMatches])];
+          if (suggestions.length === 0) suggestions = AM_PREDICTIONS[''];
+        }
+      } else {
+        const lower = lastToken.toLowerCase();
+        const learnedMatches = getMatchingLearnedWords(endsWithSpace ? '' : lower, 'EN');
+        if (!lower) {
+          suggestions = [...new Set([...learnedMatches, ...EN_PREDICTIONS['']])];
+        } else if (endsWithSpace) {
+          suggestions = EN_BIGRAMS[lower] || [...new Set([...learnedMatches, ...EN_PREDICTIONS['']])];
+        } else {
+          const presetMatches = EN_PREDICTIONS[lower] || [];
+          const exactMatches = EN_LEXICON.filter(w => w.toLowerCase().startsWith(lower) && w.toLowerCase() !== lower);
+          suggestions = [...new Set([...learnedMatches, ...presetMatches, ...exactMatches])];
+          if (suggestions.length === 0) suggestions = EN_PREDICTIONS[''];
+        }
+      }
+
+      predictionList.innerHTML = '';
+      suggestions.slice(0, 8).forEach(word => {
+        const learnedKey = isAmharic ? word : word.toLowerCase();
+        const isLearned = Boolean(state.learnWords && state.learnedWords && state.learnedWords[learnedKey]);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition active:scale-95 font-ethiopic inline-flex items-center gap-1.5';
+        btn.style.background = 'var(--key-bg)';
+        btn.style.color = 'var(--key-text)';
+        btn.style.border = isLearned ? '1px solid var(--accent)' : '1px solid var(--key-border)';
+        if (isLearned) {
+          btn.title = 'Learned word (long-press to remove)';
+          btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--accent);"></span><span>${word}</span>`;
+        } else {
+          btn.textContent = word;
+        }
+
+        let holdTimer = null;
+        let wasLongPressed = false;
+        if (isLearned) {
+          btn.addEventListener('pointerdown', () => {
+            wasLongPressed = false;
+            holdTimer = setTimeout(() => {
+              wasLongPressed = true;
+              triggerHaptic(18);
+              forgetLearnedWord(word);
+            }, 520);
+          });
+          const clearHold = () => clearTimeout(holdTimer);
+          btn.addEventListener('pointerup', clearHold);
+          btn.addEventListener('pointerleave', clearHold);
+          btn.addEventListener('pointercancel', clearHold);
+        }
+
+        btn.addEventListener('click', () => {
+          if (wasLongPressed) return;
+          playClickSound();
+          triggerHaptic(8);
+          completeWordPrediction(word);
+        });
+        predictionList.appendChild(btn);
+      });
+    }
+
+    function showFidelOrdersStrip(tappedChar, replaceLast = true) {
+      const root = getFidelRootFamily(tappedChar);
+      if (!root || !FIDEL_FORMS[root]) {
+        hideFidelOrdersStrip();
+        return;
+      }
+
+      activeFidelBase = tappedChar;
+      activeFidelFamily = root;
+
+      stripPredict.classList.add('hidden');
+      stripFidel.classList.remove('hidden');
+      stripFidel.classList.add('flex');
+
+      // Merged homophone switcher (e.g. ሀ / ሐ / ኀ)
+      const group = HOMOPHONE_GROUPS[root];
+      if (group && group.length > 1) {
+        fidelHomophoneGroup.classList.remove('hidden');
+        fidelHomophoneGroup.classList.add('flex');
+        fidelHomophoneGroup.innerHTML = '';
+        group.forEach(variantRoot => {
+          const vBtn = document.createElement('button');
+          vBtn.type = 'button';
+          const isCurrent = variantRoot === root;
+          vBtn.className = 'px-2 py-1 rounded-lg text-xs font-bold font-ethiopic transition active:scale-95';
+          vBtn.style.background = isCurrent ? 'var(--accent)' : 'var(--key-special)';
+          vBtn.style.color = isCurrent ? 'var(--accent-text)' : 'var(--key-text)';
+          vBtn.textContent = variantRoot;
+          vBtn.addEventListener('click', () => {
+            playClickSound(true);
+            triggerHaptic(10);
+            const orders = FIDEL_FORMS[variantRoot];
+            const preferred = state.fidelMode === 'SADIS' && orders[5] ? orders[5] : orders[0];
+            insertText(preferred, true);
+            showFidelOrdersStrip(preferred, true);
+          });
+          fidelHomophoneGroup.appendChild(vBtn);
+        });
+      } else {
+        fidelHomophoneGroup.classList.add('hidden');
+        fidelHomophoneGroup.classList.remove('flex');
+      }
+
+      fidelStripHint.textContent = `${root} ቤት`;
+      fidelOrdersRow.innerHTML = '';
+
+      const forms = FIDEL_FORMS[root].filter(Boolean);
+      forms.forEach((formChar, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = formChar === tappedChar;
+        btn.className = 'min-w-[32px] h-8 px-2 rounded-lg text-sm font-bold font-ethiopic transition active:scale-95 shrink-0';
+        btn.style.background = isSelected ? 'var(--accent-soft)' : 'var(--key-bg)';
+        btn.style.color = isSelected ? 'var(--accent)' : 'var(--key-text)';
+        btn.style.border = isSelected ? '1px solid var(--accent)' : '1px solid var(--key-border)';
+        btn.title = ORDER_NAMES[idx] || '';
+        btn.textContent = formChar;
+        btn.addEventListener('click', () => {
+          playClickSound();
+          triggerHaptic(8);
+          insertText(formChar, replaceLast);
+          hideFidelOrdersStrip();
+        });
+        fidelOrdersRow.appendChild(btn);
+      });
+    }
+
+    function hideFidelOrdersStrip() {
+      activeFidelBase = null;
+      activeFidelFamily = null;
+      if (stripFidel && stripPredict) {
+        stripFidel.classList.add('hidden');
+        stripFidel.classList.remove('flex');
+        stripPredict.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. POPUP BUBBLE & LONG-PRESS RIBBON
+    // =========================================================================
+    function showKeyPopup(keyEl, label) {
+      if (!state.popup || !keyPopup || !label) return;
+      const rect = keyEl.getBoundingClientRect();
+      keyPopup.textContent = label;
+      keyPopup.style.display = 'flex';
+      keyPopup.style.width = `${Math.max(rect.width + 10, 44)}px`;
+      keyPopup.style.left = `${Math.max(6, Math.min(window.innerWidth - rect.width - 16, rect.left - 5))}px`;
+      keyPopup.style.top = `${Math.max(8, rect.top - 54)}px`;
+    }
+
+    function hideKeyPopup() {
+      if (keyPopup) keyPopup.style.display = 'none';
+    }
+
+    function openLongPressMenu(keyEl, baseChar) {
+      const root = state.lang === 'AM' && state.layer === 'ALPHA' ? getFidelRootFamily(baseChar) : null;
+      let items = [];
+
+      if (root && FIDEL_FORMS[root]) {
+        const homophones = HOMOPHONE_GROUPS[root] || [];
+        const variantForms = homophones.filter(h => h !== root);
+        items = [...FIDEL_FORMS[root].filter(Boolean), ...variantForms];
+      } else {
+        const lower = baseChar.toLowerCase();
+        const mapped = LONG_PRESS_MAP[baseChar] || LONG_PRESS_MAP[lower];
+        if (mapped) {
+          items = state.shift || state.capsLock
+            ? mapped.map(c => (c.length === 1 ? c.toUpperCase() : c))
+            : mapped;
+        }
+      }
+
+      if (!items || items.length <= 1) return false;
+
+      hideKeyPopup();
+      triggerHaptic(18);
+      longpressGrid.innerHTML = '';
+
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap items-center justify-center gap-1';
+
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'min-w-[36px] h-9 px-2.5 rounded-xl text-base font-bold font-ethiopic transition active:scale-95';
+        btn.style.background = 'var(--key-bg)';
+        btn.style.color = 'var(--key-text)';
+        btn.style.border = '1px solid var(--key-border)';
+        btn.textContent = item;
+        btn.addEventListener('click', () => {
+          playClickSound();
+          triggerHaptic(10);
+          insertText(item, false);
+          if (state.lang === 'AM' && state.layer === 'ALPHA' && getFidelRootFamily(item)) {
+            showFidelOrdersStrip(item, true);
+          }
+          closeLongPressMenu();
+        });
+        row.appendChild(btn);
+      });
+
+      longpressGrid.appendChild(row);
+      longpressOverlay.classList.remove('hidden');
+
+      const rect = keyEl.getBoundingClientRect();
+      const gridRect = longpressGrid.getBoundingClientRect();
+      const left = Math.max(8, Math.min(window.innerWidth - gridRect.width - 8, rect.left + rect.width / 2 - gridRect.width / 2));
+      const top = Math.max(10, rect.top - gridRect.height - 10);
+      longpressGrid.style.left = `${left}px`;
+      longpressGrid.style.top = `${top}px`;
+      return true;
+    }
+
+    function closeLongPressMenu() {
+      if (longpressOverlay) longpressOverlay.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. KEYBOARD RENDERING & GESTURE ENGINE
+    // =========================================================================
+    function getActiveRows() {
+      if (state.layer === 'SYM1') return SYM_1;
+      if (state.layer === 'SYM2') return SYM_2;
+      if (state.layer === 'SYM_GEEZ') return SYM_GEEZ;
+      if (state.lang === 'AM') {
+        return state.fidelMode === 'SADIS' ? AM_ROWS_SADIS : AM_ROWS_GEEZ;
+      }
+      return EN_ROWS;
+    }
+
+    function getEnterKeyVisual() {
+      const mode = resolveEnterMode();
+      if (mode === 'SEND') {
+        return sendConfirmArmed
+          ? { label: 'Confirm', bg: '#ef4444', fg: '#ffffff' }
+          : { label: '➤', bg: 'var(--accent)', fg: 'var(--accent-text)' };
+      }
+      if (mode === 'SEARCH') return { label: '🔍', bg: 'var(--accent)', fg: 'var(--accent-text)' };
+      if (mode === 'GO') return { label: 'Go', bg: 'var(--accent)', fg: 'var(--accent-text)' };
+      return { label: '↵', bg: 'var(--accent)', fg: 'var(--accent-text)' };
+    }
+
+    function handleEnterAction() {
+      const mode = resolveEnterMode();
+      if (mode === 'SEND') {
+        if (state.sendGuard && !sendConfirmArmed) {
+          sendConfirmArmed = true;
+          renderKeyboard();
+          showToast('Tap Send again to confirm message');
+          clearTimeout(sendConfirmTimer);
+          sendConfirmTimer = setTimeout(() => {
+            sendConfirmArmed = false;
+            renderKeyboard();
+          }, 3000);
+          return;
+        }
+        sendConfirmArmed = false;
+        clearTimeout(sendConfirmTimer);
+        showToast('Message dispatched ✓');
+        insertText('\n');
+        renderKeyboard();
+        return;
+      }
+      if (mode === 'SEARCH') {
+        showToast(`Searching: "${editor.value.trim().slice(0, 28)}"`);
+        return;
+      }
+      if (mode === 'GO') {
+        showToast(`Navigating to: ${editor.value.trim()}`);
+        return;
+      }
+      insertText('\n');
+      if (state.autoCaps && state.lang === 'EN' && state.layer === 'ALPHA') {
+        state.shift = true;
+        renderKeyboard();
+      }
+    }
+
+    function renderKeyboard() {
+      if (!kbBody) return;
+      const rows = getActiveRows();
+      kbBody.innerHTML = '';
+
+      rows.forEach((rowKeys, rowIndex) => {
+        const rowEl = document.createElement('div');
+        const isStaggeredNineRow = rowIndex === 1 && rowKeys.length === 9;
+        rowEl.className = `flex items-center justify-center gap-[6px] w-full ${isStaggeredNineRow ? 'px-[4.8%]' : ''}`;
+
+        rowKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSpecial = Boolean(k.type && k.type !== 'space');
+          btn.className = `kb-key font-normal ${k.width || 'flex-1'} ${isSpecial ? 'special-key' : ''}`;
+
+          if (!k.type) {
+            const displayChar =
+              state.lang === 'EN' && state.layer === 'ALPHA' && (state.shift || state.capsLock)
+                ? k.char.toUpperCase()
+                : k.char;
+
+            const fontSizeClass =
+              state.keyFontSize === 'sm' ? 'text-[18px]' : state.keyFontSize === 'lg' ? 'text-[24px]' : 'text-[21px]';
+            btn.classList.add('font-ethiopic', fontSizeClass);
+            btn.textContent = displayChar;
+
+            if (k.sub && state.showSubBadges) {
+              const badge = document.createElement('span');
+              badge.className = 'key-sub-badge font-ethiopic';
+              badge.textContent = k.sub;
+              btn.appendChild(badge);
+            }
+
+            let lpTimer = null;
+            let longPressed = false;
+
+            btn.addEventListener('pointerdown', e => {
+              if (e.button !== 0 && e.pointerType === 'mouse') return;
+              longPressed = false;
+              btn.classList.add('is-pressed');
+              showKeyPopup(btn, displayChar);
+              lpTimer = setTimeout(() => {
+                longPressed = openLongPressMenu(btn, displayChar);
+              }, state.longPressDelay);
+            });
+
+            const cancelPress = () => {
+              clearTimeout(lpTimer);
+              btn.classList.remove('is-pressed');
+              hideKeyPopup();
+            };
+
+            btn.addEventListener('pointerleave', cancelPress);
+            btn.addEventListener('pointercancel', cancelPress);
+            btn.addEventListener('pointerup', () => {
+              clearTimeout(lpTimer);
+              btn.classList.remove('is-pressed');
+              hideKeyPopup();
+              if (longPressed) return;
+
+              playClickSound();
+              triggerHaptic(9);
+              insertText(displayChar);
+
+              if (state.lang === 'AM' && state.layer === 'ALPHA' && getFidelRootFamily(displayChar)) {
+                showFidelOrdersStrip(displayChar, true);
+              } else {
+                hideFidelOrdersStrip();
+              }
+
+              if (state.lang === 'EN' && state.layer === 'ALPHA') {
+                if (state.shift && !state.capsLock) {
+                  state.shift = false;
+                  renderKeyboard();
+                } else if (state.autoCaps && /[.!?]\s$/.test(editor.value.slice(0, editor.selectionStart))) {
+                  state.shift = true;
+                  renderKeyboard();
+                }
+              }
+            });
+          } else if (k.type === 'shift') {
+            if (state.shift || state.capsLock) btn.classList.add('active-shift');
+            btn.innerHTML = state.capsLock
+              ? `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4L4 13h5v5h6v-5h5L12 4z"/><line x1="8" y1="20.5" x2="16" y2="20.5" stroke-width="2.2" stroke-linecap="round"/></svg>`
+              : `<svg width="21" height="21" viewBox="0 0 24 24" fill="${state.shift ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4L4 13h5v6h6v-6h5L12 4z"/></svg>`;
+            btn.addEventListener('click', () => {
+              playClickSound(true);
+              triggerHaptic(11);
+              if (state.capsLock) {
+                state.capsLock = false;
+                state.shift = false;
+              } else if (state.shift) {
+                state.capsLock = true;
+              } else {
+                state.shift = true;
+              }
+              renderKeyboard();
+            });
+          } else if (k.type === 'backspace') {
+            btn.innerHTML = `
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 6H8l-6 6 6 6h13a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/>
+                <line x1="17" y1="9.5" x2="12" y2="14.5"/>
+                <line x1="12" y1="9.5" x2="17" y2="14.5"/>
+              </svg>`;
+            let repeatInterval = null;
+            let startX = 0;
+            let swipedWord = false;
+
+            btn.addEventListener('pointerdown', e => {
+              startX = e.clientX;
+              swipedWord = false;
+              playClickSound(true);
+              triggerHaptic(10);
+              handleBackspace();
+              repeatInterval = setTimeout(() => {
+                repeatInterval = setInterval(() => {
+                  triggerHaptic(6);
+                  handleBackspace();
+                }, 65);
+              }, 360);
+            });
+
+            btn.addEventListener('pointermove', e => {
+              if (!state.swipeDelete) return;
+              if (!swipedWord && startX - e.clientX > 36) {
+                swipedWord = true;
+                clearTimeout(repeatInterval);
+                clearInterval(repeatInterval);
+                triggerHaptic(16);
+                deletePreviousWord();
+              }
+            });
+
+            const stopBs = () => {
+              clearTimeout(repeatInterval);
+              clearInterval(repeatInterval);
+            };
+            btn.addEventListener('pointerup', stopBs);
+            btn.addEventListener('pointerleave', stopBs);
+            btn.addEventListener('pointercancel', stopBs);
+          } else if (k.type === 'mode') {
+            btn.classList.add('text-xs', 'font-bold', 'font-ethiopic');
+            btn.textContent = k.label;
+            btn.addEventListener('click', () => {
+              playClickSound(true);
+              triggerHaptic(10);
+              hideFidelOrdersStrip();
+              state.layer = k.target;
+              renderKeyboard();
+            });
+          } else if (k.type === 'lang') {
+            btn.title = 'Switch English / Amharic';
+            btn.innerHTML = `
+              <div class="flex flex-col items-center justify-center leading-none select-none w-full px-1">
+                <span class="text-[10.5px] font-semibold tracking-tight ${state.lang === 'EN' ? 'opacity-100' : 'opacity-75'}">AB</span>
+                <span class="w-4 h-[1px] my-[2px] opacity-35" style="background: currentColor;"></span>
+                <span class="text-[11px] font-ethiopic font-semibold ${state.lang === 'AM' ? 'opacity-100' : 'opacity-75'}">ሀለ</span>
+              </div>`;
+            btn.addEventListener('click', () => {
+              playClickSound(true);
+              triggerHaptic(12);
+              hideFidelOrdersStrip();
+              state.lang = state.lang === 'AM' ? 'EN' : 'AM';
+              state.layer = 'ALPHA';
+              saveState();
+              renderKeyboard();
+              updatePredictions();
+            });
+          } else if (k.type === 'space') {
+            btn.classList.add('text-[13.5px]', 'font-medium', 'tracking-normal', 'font-ethiopic');
+            btn.style.color = 'var(--key-text)';
+            btn.textContent = k.label;
+
+            let dragStartX = 0;
+            let dragged = false;
+
+            btn.addEventListener('pointerdown', e => {
+              dragStartX = e.clientX;
+              dragged = false;
+              btn.setPointerCapture(e.pointerId);
+            });
+
+            btn.addEventListener('pointermove', e => {
+              if (!state.spaceCursor) return;
+              const dx = e.clientX - dragStartX;
+              if (Math.abs(dx) >= 14) {
+                dragged = true;
+                const steps = Math.trunc(dx / 14);
+                dragStartX += steps * 14;
+                const pos = Math.max(0, Math.min(editor.value.length, (editor.selectionStart || 0) + steps));
+                editor.focus();
+                editor.setSelectionRange(pos, pos);
+                triggerHaptic(5);
+              }
+            });
+
+            btn.addEventListener('pointerup', () => {
+              if (dragged) return;
+              playClickSound();
+              triggerHaptic(8);
+              hideFidelOrdersStrip();
+
+              const now = Date.now();
+              const pos = editor.selectionStart ?? editor.value.length;
+              const charBefore = editor.value.slice(pos - 1, pos);
+              const twoBefore = editor.value.slice(pos - 2, pos);
+
+              if (state.doubleSpace && now - lastSpaceTime < 360 && charBefore === ' ' && !/\s/.test(twoBefore[0] || '')) {
+                const period = state.lang === 'AM' ? '። ' : '. ';
+                insertText(period, true);
+                lastSpaceTime = 0;
+              } else {
+                insertText(' ');
+                lastSpaceTime = now;
+              }
+
+              if (state.autoCaps && state.lang === 'EN' && state.layer === 'ALPHA' && /[.!?]\s$/.test(editor.value.slice(0, editor.selectionStart))) {
+                state.shift = true;
+                renderKeyboard();
+              }
+            });
+          } else if (k.type === 'enter') {
+            const vis = getEnterKeyVisual();
+            btn.style.background = 'var(--key-special)';
+            btn.style.color = 'var(--key-text)';
+            if (vis.label === 'Confirm') {
+              btn.style.background = vis.bg;
+              btn.style.color = vis.fg;
+            }
+            btn.classList.add('text-base', 'font-semibold');
+            if (vis.label === '↵') {
+              btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>`;
+            } else {
+              btn.textContent = vis.label;
+            }
+            btn.addEventListener('click', () => {
+              playClickSound(true);
+              triggerHaptic(12);
+              hideFidelOrdersStrip();
+              handleEnterAction();
+            });
+          }
+
+          rowEl.appendChild(btn);
+        });
+
+        kbBody.appendChild(rowEl);
+      });
+    }
+
+    // =========================================================================
+    // 8. DRAWERS: EMOJI, FONTS, THEMES & TOOLS
+    // =========================================================================
+    let activeEmojiCat = 'smileys';
+
+    function closeAllDrawers() {
+      ['emoji-drawer', 'font-drawer', 'theme-drawer', 'feature-drawer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      kbTypingBar.classList.remove('hidden');
+      kbBody.classList.remove('hidden');
+    }
+
+    function openDrawer(drawerId) {
+      closeAllDrawers();
+      kbTypingBar.classList.add('hidden');
+      kbBody.classList.add('hidden');
+      const drawer = document.getElementById(drawerId);
+      if (drawer) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      }
+    }
+
+    function renderEmojiDrawer(searchQuery = '') {
+      const tabsEl = document.getElementById('emoji-cat-tabs');
+      const gridEl = document.getElementById('emoji-grid');
+      if (!tabsEl || !gridEl) return;
+
+      tabsEl.innerHTML = '';
+      EMOJI_CATEGORIES.forEach(cat => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        const isActive = !searchQuery && activeEmojiCat === cat.id;
+        tab.className = 'px-3 py-1.5 rounded-xl text-lg shrink-0 transition';
+        tab.style.background = isActive ? 'var(--accent-soft)' : 'var(--key-special)';
+        tab.style.border = isActive ? '1px solid var(--accent)' : '1px solid transparent';
+        tab.title = cat.label;
+        tab.textContent = cat.icon;
+        tab.addEventListener('click', () => {
+          activeEmojiCat = cat.id;
+          const searchInput = document.getElementById('emoji-search');
+          if (searchInput) searchInput.value = '';
+          renderEmojiDrawer('');
+        });
+        tabsEl.appendChild(tab);
+      });
+
+      let list = [];
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        Object.values(EMOJI_DATA).forEach(arr => {
+          arr.forEach(item => {
+            if (item.e.includes(q) || item.k.includes(q)) list.push(item.e);
+          });
+        });
+        list = [...new Set(list)];
+      } else if (activeEmojiCat === 'recent') {
+        list = state.recentEmojis || [];
+      } else {
+        list = (EMOJI_DATA[activeEmojiCat] || []).map(x => x.e);
+      }
+
+      gridEl.innerHTML = '';
+      list.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-item-btn h-11 rounded-xl text-[26px] leading-none flex items-center justify-center transition active:scale-90';
+        btn.textContent = emoji;
+        btn.addEventListener('click', () => {
+          playClickSound();
+          triggerHaptic(8);
+          insertText(emoji);
+          state.recentEmojis = [emoji, ...(state.recentEmojis || []).filter(e => e !== emoji)].slice(0, 28);
+          saveState();
+        });
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function renderFontDrawer() {
+      const listEl = document.getElementById('font-list-container');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      ETHIOPIC_FONTS.forEach(font => {
+        const active = font.id === state.fontId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'w-full p-2.5 rounded-2xl border text-left transition active:scale-[0.99]';
+        card.style.background = active ? 'var(--accent-soft)' : 'var(--key-bg)';
+        card.style.borderColor = active ? 'var(--accent)' : 'var(--key-border)';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold" style="color: var(--key-text);">${font.name}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background: var(--key-special); color: var(--accent);">${font.tag}</span>
+          </div>
+          <div class="text-sm mt-1 truncate" style="font-family: ${font.css}; color: var(--key-subtext);">${font.sample}</div>
+        `;
+        card.addEventListener('click', () => {
+          playClickSound(true);
+          triggerHaptic(10);
+          applyFont(font.id);
+          renderFontDrawer();
+          renderKeyboard();
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderThemeDrawer() {
+      const gridEl = document.getElementById('drawer-theme-grid');
+      if (!gridEl) return;
+      gridEl.innerHTML = '';
+      THEMES.forEach(theme => {
+        const active = theme.id === state.themeId;
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'p-2 rounded-2xl border text-left transition active:scale-95 flex flex-col gap-1.5';
+        tile.style.background = theme.vars['--kb-surface'];
+        tile.style.borderColor = active ? theme.vars['--accent'] : 'rgba(255,255,255,0.12)';
+        tile.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold truncate" style="color: ${theme.vars['--key-text']};">${theme.name}</span>
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: ${theme.vars['--accent']};"></span>
+          </div>
+          <div class="flex gap-1">
+            <span class="h-2.5 flex-1 rounded" style="background: ${theme.vars['--key-bg']};"></span>
+            <span class="h-2.5 flex-1 rounded" style="background: ${theme.vars['--key-special']};"></span>
+            <span class="h-2.5 w-5 rounded" style="background: ${theme.vars['--accent']};"></span>
+          </div>
+        `;
+        tile.addEventListener('click', () => {
+          playClickSound(true);
+          triggerHaptic(10);
+          applyTheme(theme.id);
+          renderThemeDrawer();
+          renderKeyboard();
+        });
+        gridEl.appendChild(tile);
+      });
+    }
+
+    function showFeaturePanel(panelName) {
+      document.querySelectorAll('.drawer-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('flex', 'grid');
+      });
+      const target = document.getElementById(`panel-${panelName}`);
+      if (!target) return;
+      target.classList.remove('hidden');
+      target.classList.add(panelName === 'hub' || panelName === 'editpad' ? 'grid' : 'flex');
+      if (panelName === 'clipboard') renderClipboardList();
+    }
+
+    function renderClipboardList() {
+      const listEl = document.getElementById('clipboard-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      (state.clipboard || []).forEach((clip, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl border';
+        row.style.background = 'var(--key-bg)';
+        row.style.borderColor = 'var(--key-border)';
+
+        const textBtn = document.createElement('button');
+        textBtn.type = 'button';
+        textBtn.className = 'flex-1 text-left text-xs font-ethiopic truncate';
+        textBtn.style.color = 'var(--key-text)';
+        textBtn.textContent = clip;
+        textBtn.addEventListener('click', () => {
+          playClickSound();
+          insertText(clip);
+          closeAllDrawers();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-xs px-2 py-0.5 rounded-lg';
+        delBtn.style.color = 'var(--key-subtext)';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          state.clipboard.splice(idx, 1);
+          saveState();
+          renderClipboardList();
+        });
+
+        row.appendChild(textBtn);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 9. SETTINGS & UI EVENT BINDINGS
+    // =========================================================================
+    function syncSettingsUI() {
+      const map = {
+        'toggle-sound': 'sound',
+        'toggle-vibrate': 'vibrate',
+        'toggle-popup': 'popup',
+        'toggle-borders': 'borders',
+        'toggle-autocaps': 'autoCaps',
+        'toggle-doublespace': 'doubleSpace',
+        'toggle-autogo': 'autoGo',
+        'toggle-sendguard': 'sendGuard',
+        'toggle-learnwords': 'learnWords',
+        'toggle-predictions': 'showPredictions',
+        'toggle-spacecursor': 'spaceCursor',
+        'toggle-swipedelete': 'swipeDelete',
+        'toggle-subbadges': 'showSubBadges'
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.checked = Boolean(state[key]);
+      });
+
+      const countEl = document.getElementById('learned-words-count');
+      if (countEl) {
+        const total = state.learnedWords ? Object.keys(state.learnedWords).length : 0;
+        countEl.textContent = `(${total} saved)`;
+      }
+
+      document.querySelectorAll('.hand-btn').forEach(btn => {
+        const active = btn.dataset.hand === state.oneHanded;
+        btn.style.background = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--key-text)';
+      });
+
+      document.querySelectorAll('.fsize-btn').forEach(btn => {
+        const active = btn.dataset.fsize === state.keyFontSize;
+        btn.style.background = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--key-text)';
+      });
+
+      document.querySelectorAll('.height-btn').forEach(btn => {
+        const active = btn.dataset.height === state.keyHeight;
+        btn.style.background = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--key-text)';
+      });
+
+      document.querySelectorAll('.delay-btn').forEach(btn => {
+        const active = Number(btn.dataset.delay) === Number(state.longPressDelay);
+        btn.style.background = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--key-text)';
+      });
+    }
+
+    function bindEvents() {
+      // One-tap PWA Install trigger
+      document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          document.getElementById('btn-install-pwa')?.classList.add('hidden');
+        }
+      });
+
+      // Top workspace controls
+      document.getElementById('btn-copy-all')?.addEventListener('click', () => {
+        editor.select();
+        document.execCommand('copy');
+        showToast('Copied to clipboard ✓');
+      });
+
+      document.getElementById('btn-clear-all')?.addEventListener('click', () => {
+        editor.value = '';
+        updateCharCounter();
+        updatePredictions();
+        hideFidelOrdersStrip();
+        renderKeyboard();
+      });
+
+      document.getElementById('btn-cycle-enter-mode')?.addEventListener('click', () => {
+        const modes = ['AUTO', 'ENTER', 'SEND', 'SEARCH', 'GO'];
+        const nextIdx = (modes.indexOf(state.enterMode) + 1) % modes.length;
+        state.enterMode = modes[nextIdx];
+        sendConfirmArmed = false;
+        saveState();
+        updateEnterModeBadge();
+        renderKeyboard();
+      });
+
+      editor?.addEventListener('input', () => {
+        updateCharCounter();
+        updatePredictions();
+        if (state.enterMode === 'AUTO') renderKeyboard();
+      });
+
+      // Toolbar buttons
+      document.getElementById('btn-open-emoji')?.addEventListener('click', () => {
+        openDrawer('emoji-drawer');
+        renderEmojiDrawer();
+      });
+      document.getElementById('btn-close-emoji')?.addEventListener('click', closeAllDrawers);
+      document.getElementById('btn-emoji-backspace')?.addEventListener('click', () => {
+        playClickSound(true);
+        handleBackspace();
+      });
+      document.getElementById('emoji-search')?.addEventListener('input', e => {
+        renderEmojiDrawer(e.target.value);
+      });
+
+      document.getElementById('btn-open-fonts')?.addEventListener('click', () => {
+        openDrawer('font-drawer');
+        renderFontDrawer();
+      });
+      document.getElementById('btn-close-fonts')?.addEventListener('click', closeAllDrawers);
+
+      document.getElementById('btn-open-themes')?.addEventListener('click', () => {
+        openDrawer('theme-drawer');
+        renderThemeDrawer();
+      });
+      document.getElementById('btn-close-themes')?.addEventListener('click', closeAllDrawers);
+
+      document.getElementById('btn-open-tools')?.addEventListener('click', () => {
+        openDrawer('feature-drawer');
+        showFeaturePanel('hub');
+      });
+      document.getElementById('btn-back-hub')?.addEventListener('click', () => showFeaturePanel('hub'));
+      document.getElementById('btn-close-drawer')?.addEventListener('click', closeAllDrawers);
+
+      document.querySelectorAll('.hub-tile').forEach(tile => {
+        tile.addEventListener('click', () => {
+          const target = tile.dataset.target;
+          if (target === 'themes') {
+            openDrawer('theme-drawer');
+            renderThemeDrawer();
+          } else if (target === 'settings') {
+            closeAllDrawers();
+            syncSettingsUI();
+            document.getElementById('settings-modal')?.classList.remove('hidden');
+          } else {
+            showFeaturePanel(target);
+          }
+        });
+      });
+
+      document.getElementById('btn-save-clip')?.addEventListener('click', () => {
+        const text = editor.value.trim();
+        if (!text) return;
+        state.clipboard = [text, ...(state.clipboard || []).filter(c => c !== text)].slice(0, 15);
+        saveState();
+        renderClipboardList();
+        showToast('Saved snippet ✓');
+      });
+
+      document.querySelectorAll('.edit-action').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.act;
+          const pos = editor.selectionStart ?? 0;
+          editor.focus();
+          if (act === 'left') editor.setSelectionRange(Math.max(0, pos - 1), Math.max(0, pos - 1));
+          if (act === 'right') editor.setSelectionRange(Math.min(editor.value.length, pos + 1), Math.min(editor.value.length, pos + 1));
+          if (act === 'home') editor.setSelectionRange(0, 0);
+          if (act === 'end') editor.setSelectionRange(editor.value.length, editor.value.length);
+          if (act === 'selectAll') editor.select();
+          if (act === 'copy') { document.execCommand('copy'); showToast('Copied ✓'); }
+          if (act === 'cut') { document.execCommand('cut'); updateCharCounter(); showToast('Cut ✓'); }
+          if (act === 'clear') { editor.value = ''; updateCharCounter(); }
+        });
+      });
+
+      // ሀለመ / ሳድስ Hardware Toggle
+      document.getElementById('btn-toggle-fidel-mode')?.addEventListener('click', () => {
+        playClickSound(true);
+        triggerHaptic(12);
+        state.fidelMode = state.fidelMode === 'GEEZ' ? 'SADIS' : 'GEEZ';
+        state.lang = 'AM';
+        state.layer = 'ALPHA';
+        saveState();
+        applyErgonomics();
+        renderKeyboard();
+      });
+
+      document.getElementById('btn-close-fidel-strip')?.addEventListener('click', hideFidelOrdersStrip);
+
+      // Settings Modal
+      document.getElementById('btn-open-settings')?.addEventListener('click', () => {
+        syncSettingsUI();
+        document.getElementById('settings-modal')?.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-settings')?.addEventListener('click', () => {
+        document.getElementById('settings-modal')?.classList.add('hidden');
+      });
+
+      const toggleBindings = {
+        'toggle-sound': 'sound',
+        'toggle-vibrate': 'vibrate',
+        'toggle-popup': 'popup',
+        'toggle-borders': 'borders',
+        'toggle-autocaps': 'autoCaps',
+        'toggle-doublespace': 'doubleSpace',
+        'toggle-autogo': 'autoGo',
+        'toggle-sendguard': 'sendGuard',
+        'toggle-learnwords': 'learnWords',
+        'toggle-predictions': 'showPredictions',
+        'toggle-spacecursor': 'spaceCursor',
+        'toggle-swipedelete': 'swipeDelete',
+        'toggle-subbadges': 'showSubBadges'
+      };
+      Object.entries(toggleBindings).forEach(([elId, key]) => {
+        document.getElementById(elId)?.addEventListener('change', e => {
+          state[key] = e.target.checked;
+          saveState();
+          applyErgonomics();
+          updatePredictions();
+          renderKeyboard();
+        });
+      });
+
+      document.getElementById('btn-clear-learned')?.addEventListener('click', () => {
+        state.learnedWords = {};
+        saveState();
+        syncSettingsUI();
+        updatePredictions();
+        showToast('Learned dictionary cleared ✓');
+      });
+
+      document.querySelectorAll('.hand-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.oneHanded = btn.dataset.hand;
+          saveState();
+          applyErgonomics();
+          syncSettingsUI();
+        });
+      });
+
+      document.querySelectorAll('.fsize-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.keyFontSize = btn.dataset.fsize;
+          saveState();
+          syncSettingsUI();
+          renderKeyboard();
+        });
+      });
+
+      document.querySelectorAll('.height-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.keyHeight = btn.dataset.height;
+          saveState();
+          applyErgonomics();
+          syncSettingsUI();
+          renderKeyboard();
+        });
+      });
+
+      document.querySelectorAll('.delay-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.longPressDelay = Number(btn.dataset.delay);
+          saveState();
+          syncSettingsUI();
+        });
+      });
+
+      document.getElementById('btn-reset-defaults')?.addEventListener('click', () => {
+        state = { ...DEFAULT_STATE };
+        saveState();
+        applyTheme(state.themeId);
+        applyFont(state.fontId);
+        applyErgonomics();
+        updateEnterModeBadge();
+        syncSettingsUI();
+        renderKeyboard();
+        showToast('Factory defaults restored ✓');
+      });
+
+      longpressOverlay?.addEventListener('click', e => {
+        if (e.target === longpressOverlay) closeLongPressMenu();
+      });
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    function init() {
+      renderBrandIcon();
+      applyTheme(state.themeId);
+      applyFont(state.fontId);
+      applyErgonomics();
+      updateEnterModeBadge();
+      updateCharCounter();
+      updatePredictions();
+      bindEvents();
+      renderKeyboard();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
